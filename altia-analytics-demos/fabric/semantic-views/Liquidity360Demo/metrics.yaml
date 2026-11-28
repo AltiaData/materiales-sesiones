@@ -1,0 +1,148 @@
+version: 0.2.0.dev0
+name: Liquidity360Demo
+metrics:
+  - name: Estado de seleccion
+    description: Instruccion visible para evitar totales de stocks o flujos observados entre fechas.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            IF(HASONEVALUE('Fecha'[date]),
+              "Observacion: " & FORMAT(SELECTEDVALUE('Fecha'[date]), "yyyy-MM-dd"),
+              "Seleccione una sola fecha de observacion")
+  - name: "# Posiciones"
+    description: Registros de posiciones para una sola fecha y el lote fijado. Sin filas devuelve BLANK. No admite segmentacion por contraparte.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            IF(HASONEVALUE('Fecha'[date]) && NOT ISFILTERED('Contraparte'),
+              CALCULATE(COUNTROWS('Posiciones'),
+                KEEPFILTERS('Posiciones'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961")))
+  - name: Valor de posiciones (USD)
+    description: Stock de una sola fecha. Convierte cada importe de dos decimales a Currency antes de sumar. No es un saldo acumulable entre dias.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            IF(HASONEVALUE('Fecha'[date]) && NOT ISFILTERED('Contraparte'),
+              CALCULATE(SUMX('Posiciones', CURRENCY('Posiciones'[position_value_usd])),
+                KEEPFILTERS('Posiciones'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961")))
+  - name: "# Posiciones sin clasificacion"
+    description: Posiciones cuya clase no tiene correspondencia en el catalogo fuente. Ausencia de clasificacion no implica inelegibilidad HQLA.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            CALCULATE([# Posiciones],
+              KEEPFILTERS('Activo'[has_source_classification] = FALSE()))
+  - name: Cobertura de clasificacion (pct)
+    description: Porcentaje de registros con clasificacion dentro de la seleccion. Escala 0 a 100, no formato porcentual adicional. BLANK sin posiciones.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            VAR _total = [# Posiciones]
+            VAR _sinClasificacion = [# Posiciones sin clasificacion]
+            RETURN IF(NOT ISBLANK(_total),
+              100 * DIVIDE(_total - COALESCE(_sinClasificacion, 0), _total))
+  - name: Entradas observadas (USD)
+    description: Importe contractual de entradas en una sola fecha de observacion, en USD. No admite filtros de Activo; no representa cobros realizados.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            IF(HASONEVALUE('Fecha'[date]) && NOT ISFILTERED('Activo'),
+              CALCULATE(SUMX('Entradas', CURRENCY('Entradas'[inflow_amount_usd])),
+                KEEPFILTERS('Entradas'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961")))
+  - name: Salidas observadas (USD)
+    description: Importe contractual de salidas en una sola fecha de observacion, en USD. No admite filtros de Activo; no representa pagos realizados.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            IF(HASONEVALUE('Fecha'[date]) && NOT ISFILTERED('Activo'),
+              CALCULATE(SUMX('Salidas', CURRENCY('Salidas'[outflow_amount_usd])),
+                KEEPFILTERS('Salidas'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961")))
+  - name: Saldo contractual observado (USD)
+    description: Entradas menos salidas de la fecha seleccionada. No es el denominador del LCR. BLANK si falta cualquiera de los dos importes.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            VAR _entradas = [Entradas observadas (USD)]
+            VAR _salidas = [Salidas observadas (USD)]
+            RETURN IF(NOT ISBLANK(_entradas) && NOT ISBLANK(_salidas), _entradas - _salidas)
+  - name: "# Entradas sin vencimiento"
+    description: Registros de entradas con maturity_date nulo en una sola observacion y lote. No imputa vencimientos ni sustituye desconocidos por fechas.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            IF(HASONEVALUE('Fecha'[date]) && NOT ISFILTERED('Activo'),
+              CALCULATE(COUNTROWS('Entradas'),
+                KEEPFILTERS('Entradas'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961"),
+                KEEPFILTERS(ISBLANK('Entradas'[maturity_date]))))
+  - name: "# Salidas sin vencimiento"
+    description: Registros de salidas con maturity_date nulo en una sola observacion y lote. No imputa vencimientos ni sustituye desconocidos por fechas.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            IF(HASONEVALUE('Fecha'[date]) && NOT ISFILTERED('Activo'),
+              CALCULATE(COUNTROWS('Salidas'),
+                KEEPFILTERS('Salidas'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961"),
+                KEEPFILTERS(ISBLANK('Salidas'[maturity_date]))))
+  - name: Cobertura de vencimientos (pct)
+    description: Porcentaje de registros observados de entradas y salidas con maturity_date informado. Escala 0 a 100. No ponderado por importe. BLANK sin filas o con varias fechas.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            VAR _entradas = CALCULATE(COUNTROWS('Entradas'),
+              KEEPFILTERS('Entradas'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961"))
+            VAR _salidas = CALCULATE(COUNTROWS('Salidas'),
+              KEEPFILTERS('Salidas'[ingestion_run_id] = "raw_b7a46f3d339c781295ba6961"))
+            VAR _total = COALESCE(_entradas, 0) + COALESCE(_salidas, 0)
+            VAR _sinFecha = COALESCE([# Entradas sin vencimiento], 0) + COALESCE([# Salidas sin vencimiento], 0)
+            RETURN IF(HASONEVALUE('Fecha'[date]) && NOT ISFILTERED('Activo') && _total > 0,
+              100 * DIVIDE(_total - _sinFecha, _total))
+  - name: LCR del dia (ratio)
+    description: Ratio fuente para un solo day_number. 1.10 equivale a 110 por ciento. BLANK con varios dias o filtros RAW. No convertir a Currency porque perderia decimales.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            VAR _segmentado = ISFILTERED('Fecha') || ISFILTERED('Unidad') ||
+              ISFILTERED('Contraparte') || ISFILTERED('Activo') ||
+              ISFILTERED('Posiciones') || ISFILTERED('Entradas') || ISFILTERED('Salidas')
+            RETURN IF(NOT _segmentado && HASONEVALUE('LCR global'[day_number]),
+              CALCULATE(SELECTEDVALUE('LCR global'[lcr]),
+                KEEPFILTERS('LCR global'[run_id] = "sf_41c6b6644dc7e9d9dcaf86c6"),
+                KEEPFILTERS('LCR global'[source_timestamp] = "2026-11-09T08:11:32.130000000")))
+  - name: LCR minimo seleccionado (ratio)
+    description: Minimo del ratio fuente entre los dias seleccionados de la ejecucion fija. No suma ni promedia ratios. BLANK con filtros RAW.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            VAR _segmentado = ISFILTERED('Fecha') || ISFILTERED('Unidad') ||
+              ISFILTERED('Contraparte') || ISFILTERED('Activo') ||
+              ISFILTERED('Posiciones') || ISFILTERED('Entradas') || ISFILTERED('Salidas')
+            RETURN IF(NOT _segmentado,
+              CALCULATE(MIN('LCR global'[lcr]),
+                KEEPFILTERS('LCR global'[run_id] = "sf_41c6b6644dc7e9d9dcaf86c6"),
+                KEEPFILTERS('LCR global'[source_timestamp] = "2026-11-09T08:11:32.130000000")))
+  - name: "# Dias LCR"
+    description: Dias presentes de la ejecucion fija dentro de la seleccion. BLANK con filtros RAW o sin filas; el horizonte completo contiene 30.
+    expression:
+      dialects:
+        - dialect: DAX
+          expression: >-
+            VAR _segmentado = ISFILTERED('Fecha') || ISFILTERED('Unidad') ||
+              ISFILTERED('Contraparte') || ISFILTERED('Activo') ||
+              ISFILTERED('Posiciones') || ISFILTERED('Entradas') || ISFILTERED('Salidas')
+            RETURN IF(NOT _segmentado,
+              CALCULATE(DISTINCTCOUNT('LCR global'[day_number]),
+                KEEPFILTERS('LCR global'[run_id] = "sf_41c6b6644dc7e9d9dcaf86c6"),
+                KEEPFILTERS('LCR global'[source_timestamp] = "2026-11-09T08:11:32.130000000")))

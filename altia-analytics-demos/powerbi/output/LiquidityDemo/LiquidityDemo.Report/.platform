@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "LiquidityDemo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "eac4cb06-e5e3-4630-b976-f1225c793738"
+  }
+}

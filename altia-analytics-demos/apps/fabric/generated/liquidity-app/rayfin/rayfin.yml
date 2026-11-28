@@ -1,0 +1,36 @@
+id: liquidity-app
+name: ALTIA Liquidity Scenarios
+version: 1.0.0
+services:
+  auth:
+    enabled: true
+    fabric:
+      enabled: true
+    allowedRedirectUris:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+      - https://civic-terra-1525a15f92-westeurope.webapp.fabricapps.net
+  data:
+    enabled: true
+    dialect: mssql
+  storage:
+    enabled: false
+  staticHosting:
+    enabled: true
+    assetAccess: protected
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+  functions:
+    enabled: false
+connectors:
+  - name: liquiditymodel
+    type: fabric-semanticmodel
+    config:
+      workspaceId: 941649cd-f9e1-42a0-ad93-a710affe5c8b
+      itemId: 85c30b85-d8af-4582-8ee6-6dbd81142e3c
+    auth:
+      type: delegated
+    version: "1"
+    operations:
+      - name: executeQuery

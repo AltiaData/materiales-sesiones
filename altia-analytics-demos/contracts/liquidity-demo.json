@@ -1,0 +1,25 @@
+{
+  "contract_version": "1.0.1",
+  "format": "Contrato propio de demo; no es un documento ODCS validado",
+  "owner": "Responsable del webinar ALTIA",
+  "source": "LIQUIDITY_RISK_DB.PRESENTATION.LCR",
+  "classification": "synthetic-demo",
+  "grain": ["run_id", "day_number"],
+  "horizon": {"minimum": 1, "maximum": 150, "default": 30},
+  "source_types": {"HQLA": "NUMBER(38,10)", "TOTAL_NET_CASH_OUTFLOWS": "NUMBER(38,2)", "LCR": "NUMBER(38,12)", "CREATED_TIMESTAMP": "TIMESTAMP_NTZ(9)"},
+  "ratio_validation": {"exact_tolerance": "0.000000000001", "source_rounding": "Aceptar también igualdad exacta con HQLA/outflows redondeado half-up a 8 decimales, solo para HQLA representable en céntimos. El notebook divide importes a escala 2 antes de almacenar LCR a escala 12. No modificar el LCR fuente; las réplicas se comparan sin tolerancia."},
+  "timestamp": "Texto ISO con 9 decimales. No tiene zona horaria; no convertir a UTC.",
+  "freshness": "Snapshot inmutable identificado; no se promete actualización en tiempo real",
+  "rules": [
+    "Días completos y únicos desde 1 hasta horizon",
+    "Una ejecución por snapshot; nunca MAX(timestamp) dinámico en las demos",
+    "No sumar ratios ni stocks entre días",
+    "LCR es ratio: 1.10 se muestra como 110 %",
+    "Conservar cálculo fuente sin presentarlo como cumplimiento regulatorio",
+    "Objetivo 1.20 ilustrativo, no umbral regulatorio",
+    "Crear escenarios como sensibilidades separadas; no ejecutar notebooks fuente",
+    "No sustituir fallos de conexión por datos de prueba"
+  ],
+  "sensitivity": {"version": "uniform-bps-v1", "formula": "LCR_base * (10000 + hqlaBps) / (10000 + outflowBps)", "minimum_bps": -5000, "maximum_bps": 20000, "rounding": "half-up a 12 decimales", "meaning": "Sensibilidad aritmética uniforme, no forecast causal ni escenario original Snowflake"},
+  "evidence": ["manifest.json", "snapshot.csv", "reconciliation.json", "resultados DAX", "registro persistido de escenario"]
+}

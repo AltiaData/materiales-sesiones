@@ -1,0 +1,4 @@
+/// Demo sintética de liquidez; ejecución fija reconciliada entre plataformas.
+database
+	compatibilityLevel: 1702
+

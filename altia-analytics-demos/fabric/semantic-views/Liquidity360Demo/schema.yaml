@@ -1,0 +1,100 @@
+version: 0.2.0.dev0
+name: Liquidity360Demo
+description: >-
+  Demo ALTIA de liquidez con datos sinteticos procedentes de Snowflake.
+  Posiciones y flujos por fecha de observacion, unidad de negocio y dimensiones
+  compatibles. Lote RAW fijo raw_b7a46f3d339c781295ba6961.
+  LCR global independiente: ejecucion sf_41c6b6644dc7e9d9dcaf86c6,
+  timestamp NTZ 2026-11-09T08:11:32.130000000 y horizonte de 30 dias.
+  No sumar stocks ni ratios entre dias. No representa cumplimiento regulatorio.
+datasets:
+  - name: Posiciones
+    source: fact_positions
+    description: >-
+      Una fila por position_id. Stock en USD a position_date, con maturity_date
+      como vencimiento. Segmentar por Unidad y Activo, no por Contraparte.
+      Utilizar medidas explicitas y seleccionar una sola Fecha.date.
+  - name: Entradas
+    source: fact_cash_inflows
+    description: >-
+      Una fila por inflow_id. Importe contractual observado a position_date;
+      maturity_date indica vencimiento. USD. Segmentar por Unidad y Contraparte.
+      No sumar observaciones de distintas fechas ni interpretar como cobros realizados.
+  - name: Salidas
+    source: fact_cash_outflows
+    description: >-
+      Una fila por outflow_id. Importe contractual observado a position_date;
+      maturity_date indica vencimiento. USD. Segmentar por Unidad y Contraparte.
+      No sumar observaciones de distintas fechas ni interpretar como pagos realizados.
+  - name: Unidad
+    source: dim_business_unit
+    description: Una fila por business_unit_id. Dimension comun a posiciones, entradas y salidas.
+  - name: Contraparte
+    source: dim_counterparty
+    description: Una fila por counterparty_id. Tipo, region y rating para entradas y salidas; no segmenta posiciones.
+  - name: Activo
+    source: dim_security_type
+    description: >-
+      Una fila por security_type. Dimension completa de posiciones.
+      has_source_classification=false significa que no existe clasificacion
+      coincidente en el catalogo Snowflake, no que el activo sea inelegible.
+      No inferir haircuts ni equivalencias entre nombres de tipos diferentes.
+  - name: Fecha
+    source: dim_date
+    description: >-
+      Calendario continuo. date filtra position_date de los tres hechos RAW.
+      No filtra maturity_date ni los dias proyectados del LCR global.
+      Elegir una fecha con observaciones, por ejemplo 2026-11-09.
+  - name: LCR global
+    source: fact_lcr_snapshot
+    description: >-
+      Proyeccion global de Liquidity Coverage Ratio de Snowflake.
+      Grano run_id y day_number. No se relaciona con las dimensiones RAW;
+      no dispone de unidad, contraparte, tipo de activo ni fecha de calendario.
+      Ratio 1.10 equivale a 110 por ciento. No sumar entre dias.
+relationships:
+  - name: Posiciones Unidad
+    from: Posiciones
+    to: Unidad
+    from_columns: [business_unit_id]
+    to_columns: [business_unit_id]
+  - name: Entradas Unidad
+    from: Entradas
+    to: Unidad
+    from_columns: [business_unit_id]
+    to_columns: [business_unit_id]
+  - name: Salidas Unidad
+    from: Salidas
+    to: Unidad
+    from_columns: [business_unit_id]
+    to_columns: [business_unit_id]
+  - name: Posiciones Activo
+    from: Posiciones
+    to: Activo
+    from_columns: [security_type]
+    to_columns: [security_type]
+  - name: Entradas Contraparte
+    from: Entradas
+    to: Contraparte
+    from_columns: [counterparty_id]
+    to_columns: [counterparty_id]
+  - name: Salidas Contraparte
+    from: Salidas
+    to: Contraparte
+    from_columns: [counterparty_id]
+    to_columns: [counterparty_id]
+  - name: Posiciones Fecha
+    from: Posiciones
+    to: Fecha
+    from_columns: [position_date]
+    to_columns: [date]
+  - name: Entradas Fecha
+    from: Entradas
+    to: Fecha
+    from_columns: [position_date]
+    to_columns: [date]
+  - name: Salidas Fecha
+    from: Salidas
+    to: Fecha
+    from_columns: [position_date]
+    to_columns: [date]

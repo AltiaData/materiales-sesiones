@@ -1,0 +1,5 @@
+# Additional direct dependencies used by the ingress proxy.
+# Install after demo_unity_gateway/requirements.txt using the same image.
+starlette==1.10.0
+uvicorn==0.54.0
+httpx==0.28.1

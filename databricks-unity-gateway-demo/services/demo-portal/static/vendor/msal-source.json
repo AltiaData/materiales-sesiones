@@ -1,0 +1,8 @@
+{
+  "package": "@azure/msal-browser",
+  "version": "4.30.0",
+  "channel": "lts",
+  "tarball": "https://registry.npmjs.org/@azure/msal-browser/-/msal-browser-4.30.0.tgz",
+  "sha256": "4ea1ebea36aa4c4f0e003f25b39394eb2730170635a027a711f9880b1d1f7bc3",
+  "license": "MIT"
+}

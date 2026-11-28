@@ -1,0 +1,82 @@
+{
+  "library": "draw.io Azure 2",
+  "retrieved_on": "2026-11-27",
+  "icons": [
+    {
+      "name": "Resource_Groups.svg",
+      "library_path": "img/lib/azure2/general/Resource_Groups.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/general/Resource_Groups.svg",
+      "sha256": "de1887b03b4b39dbfa9c3d7880bedc153ed4c5db20f2749a6c80128ea221c548"
+    },
+    {
+      "name": "Browser.svg",
+      "library_path": "img/lib/azure2/general/Browser.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/general/Browser.svg",
+      "sha256": "25860c1fa508cbcfd3271bd23cf0b25caa24ac7f9ddb0d37dccf8263513c040a"
+    },
+    {
+      "name": "AI_Foundry.svg",
+      "library_path": "img/lib/azure2/ai_machine_learning/AI_Foundry.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/ai_machine_learning/AI_Foundry.svg",
+      "sha256": "1b906c30ecb455c7fc907993fac49a076cec89f6856fe2988c73e82f0eba4096"
+    },
+    {
+      "name": "Foundry_Agent_Service.svg",
+      "library_path": "img/lib/azure2/ai_machine_learning/Foundry_Agent_Service.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/ai_machine_learning/Foundry_Agent_Service.svg",
+      "sha256": "2fd8a948fe71c85ea6f7bc4fe2137f30b8be9e2780128ff0a1703260e1b65e20"
+    },
+    {
+      "name": "Azure_Databricks.svg",
+      "library_path": "img/lib/azure2/analytics/Azure_Databricks.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/analytics/Azure_Databricks.svg",
+      "sha256": "97e8c370db6602b1df14189d3d9347eba84149bcd5ed80e0e559eb6f6c58cead"
+    },
+    {
+      "name": "Container_App_Environments.svg",
+      "library_path": "img/lib/azure2/other/Container_App_Environments.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/other/Container_App_Environments.svg",
+      "sha256": "2628dcd4353dea3bcec3067ef9114a1ff088ca6adb8fa55319c52e0a003680bb"
+    },
+    {
+      "name": "Azure_Active_Directory.svg",
+      "library_path": "img/lib/azure2/identity/Azure_Active_Directory.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/identity/Azure_Active_Directory.svg",
+      "sha256": "cbc868ea674a23a8160cd89561828f06c9d0882f1edb0fed46d9ae97fd72e307"
+    },
+    {
+      "name": "Key_Vaults.svg",
+      "library_path": "img/lib/azure2/security/Key_Vaults.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/security/Key_Vaults.svg",
+      "sha256": "67a2d3e45df9a8cc2f553beb64bc859d1f7dd437ec0b41cebab347b52c6a2f7f"
+    },
+    {
+      "name": "Application_Insights.svg",
+      "library_path": "img/lib/azure2/devops/Application_Insights.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/devops/Application_Insights.svg",
+      "sha256": "8f7de32cfe8e7b65e9fc49aa3fcca9754c8dea1ecf37c6bb22b6607f8041fec5"
+    },
+    {
+      "name": "Container_Registries.svg",
+      "library_path": "img/lib/azure2/containers/Container_Registries.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/containers/Container_Registries.svg",
+      "sha256": "5abd2c16d2d9d26baf67ebbd0ae4f0f9131fb49a2236a5ece5a9bc3b13018620"
+    },
+    {
+      "name": "Log_Analytics_Workspaces.svg",
+      "library_path": "img/lib/azure2/analytics/Log_Analytics_Workspaces.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/analytics/Log_Analytics_Workspaces.svg",
+      "sha256": "333f8dd95e191771656e62f7ad710734a79b2f305aebfb41eea1fd2223e32ebf"
+    },
+    {
+      "name": "Managed_Identities.svg",
+      "library_path": "img/lib/azure2/identity/Managed_Identities.svg",
+      "source": "https://raw.githubusercontent.com/jgraph/drawio/dev/src/main/webapp/img/lib/azure2/identity/Managed_Identities.svg",
+      "sha256": "d4ef66d4f3b9e451a9ec45e70e0f469a3cb9bed0a2dbc6f32051bb9c97348f9c"
+    }
+  ],
+  "brand_logo": {
+    "source": "ALTIA recursos corporativos / altia_identifier_white.svg",
+    "sha256": "752fec77892b0faef528d2ff05775555634819a3c57e90d745edaa70b9aa4232"
+  }
+}

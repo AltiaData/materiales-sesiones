@@ -1,0 +1,192 @@
+/// Una fila por run_id y day_number (1–30). Fuente Snowflake de solo lectura; timestamp NTZ(9) fijo. Nombres conservados por contrato de interoperabilidad.
+table Forecast
+	lineageTag: 37f7817c-3eb2-4618-8b89-15520c6d2496
+
+	/// Medida explícita de demo; respeta selección de ejecución y grano diario.
+	measure Objetivo = SELECTEDVALUE(Objective[ratio], 1.20)
+		formatString: 0.0%
+		displayFolder: Liquidez
+		lineageTag: 1ce82e07-c2fa-4ea3-93c5-b19f61520470
+
+	/// Medida explícita de demo; respeta selección de ejecución y grano diario.
+	measure 'Cobertura puntual' =
+			IF(
+			    HASONEVALUE(Forecast[run_id]) && HASONEVALUE(Forecast[day_number]),
+			    SELECTEDVALUE(Forecast[lcr]),
+			    BLANK()
+			)
+		formatString: 0.0%
+		displayFolder: Liquidez
+		lineageTag: 9769e13a-9986-4008-ba35-fe8bcfcb4e75
+
+	/// Medida explícita de demo; respeta selección de ejecución y grano diario.
+	measure 'Cobertura mínima' = IF(HASONEVALUE(Forecast[run_id]), MIN(Forecast[lcr]), BLANK())
+		formatString: 0.0%
+		displayFolder: Liquidez
+		lineageTag: 1f1648cb-387b-4721-9ae9-8a6b9cb0449d
+
+	/// Medida explícita de demo; respeta selección de ejecución y grano diario.
+	measure 'Días bajo objetivo' =
+			VAR Limit = [Objetivo]
+			VAR DaysBelow = COUNTROWS(FILTER(Forecast, Forecast[lcr] < Limit))
+			RETURN IF(HASONEVALUE(Forecast[run_id]) && COUNTROWS(Forecast) > 0, COALESCE(DaysBelow, 0), BLANK())
+		formatString: 0
+		displayFolder: Liquidez
+		lineageTag: 1805fec0-96a5-422c-85ce-574b7745a70e
+
+	/// Medida explícita de demo; respeta selección de ejecución y grano diario.
+	measure 'HQLA puntual' = IF(HASONEVALUE(Forecast[run_id]) && HASONEVALUE(Forecast[day_number]), SELECTEDVALUE(Forecast[hqla]), BLANK())
+		formatString: #,##0.00
+		displayFolder: Liquidez
+		lineageTag: 784fc1f2-5818-4e61-a951-589440d540b2
+
+	/// Medida explícita de demo; respeta selección de ejecución y grano diario.
+	measure 'Estado de selección' =
+			SWITCH(TRUE(),
+			    COUNTROWS(Forecast) = 0, "Sin datos para la selección",
+			    NOT HASONEVALUE(Forecast[run_id]), "Selecciona una ejecución",
+			    NOT HASONEVALUE(Forecast[day_number]), "Horizonte seleccionado; usa cobertura mínima",
+			    "Una ejecución y un día")
+		displayFolder: Trazabilidad
+		lineageTag: 0cc68691-d54c-4851-8b2a-2fb12f7e4db7
+
+	/// Medida explícita de demo; respeta selección de ejecución y grano diario.
+	measure Ejecución = SELECTEDVALUE(Forecast[source_timestamp], "Selección ambigua")
+		displayFolder: Trazabilidad
+		lineageTag: cb5b2d5a-2f3a-48f6-80cf-de4dca75f340
+
+	/// Salidas netas del día seleccionado; no suma días.
+	measure 'Salidas netas puntuales' = IF(HASONEVALUE('Forecast'[run_id]) && HASONEVALUE('Forecast'[day_number]), SELECTEDVALUE('Forecast'[total_net_cash_outflows]), BLANK())
+		formatString: #,##0.00
+		displayFolder: Liquidez
+		lineageTag: f2ce99f4-f49a-46b6-978a-71d8a520a085
+
+	/// Campo del contrato compartido; sin agregación implícita.
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: 7e570468-6daf-4f0a-aa41-f0e84c64ec27
+		summarizeBy: none
+		sourceColumn: run_id
+
+	/// Campo del contrato compartido; sin agregación implícita.
+	column day_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 0af4d3c8-13e0-48e9-a2a4-0e49dcf58b54
+		summarizeBy: none
+		sourceColumn: day_number
+
+	/// Ratio fuente sin recalcular. Double conserva más de 4 decimales; lcr_text conserva el valor exacto. Tolerancia de visualización 1e-10.
+	column lcr
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: a6190fe6-606c-4293-8ebb-ef57d058d287
+		summarizeBy: none
+		sourceColumn: lcr
+
+	/// Campo del contrato compartido; sin agregación implícita.
+	column hqla_text
+		dataType: string
+		lineageTag: 504f5828-f930-4d02-aa3e-0a4e8f3951d4
+		summarizeBy: none
+		sourceColumn: hqla_text
+
+	/// Campo del contrato compartido; sin agregación implícita.
+	column outflows_text
+		dataType: string
+		lineageTag: 2e8e182e-1a0b-452e-8957-60ec656f9d55
+		summarizeBy: none
+		sourceColumn: outflows_text
+
+	/// Campo del contrato compartido; sin agregación implícita.
+	column lcr_text
+		dataType: string
+		lineageTag: c9bda4a5-71cc-48c1-ab23-1d4626a0995e
+		summarizeBy: none
+		sourceColumn: lcr_text
+
+	/// Timestamp NTZ(9) exacto como texto; nunca MAX dinámico.
+	column source_timestamp
+		dataType: string
+		isHidden
+		lineageTag: a13fe0ed-863f-41d2-a1c3-e75e8b52bc5a
+		summarizeBy: none
+		sourceColumn: source_timestamp
+
+	/// Campo del contrato compartido; sin agregación implícita.
+	column data_classification
+		dataType: string
+		isHidden
+		lineageTag: e7e0b9b0-a4b1-4069-ab8f-48a15be44f64
+		summarizeBy: none
+		sourceColumn: data_classification
+
+	/// Conversion exacta del texto fuente a decimal fijo, separando parte entera y fraccionaria para evitar coma flotante del conector. No recalcula el importe. Rechaza precision mayor de cuatro decimales.
+	column hqla =
+			VAR TextValue = 'Forecast'[hqla_text]
+			VAR Dot = SEARCH(".", TextValue, 1, 0)
+			VAR Whole = IF(Dot > 0, LEFT(TextValue, Dot - 1), TextValue)
+			VAR Fraction = IF(Dot > 0, MID(TextValue, Dot + 1, LEN(TextValue)), "")
+			VAR FirstFour = LEFT(Fraction & "0000", 4)
+			VAR Extra = MID(Fraction & "00000", 5, LEN(Fraction & "00000"))
+			RETURN IF(SUBSTITUTE(Extra, "0", "") <> "", ERROR("Importe con mas de cuatro decimales: revisar precision del modelo"), CURRENCY(VALUE(Whole)) + IF(LEFT(TextValue, 1) = "-", -1, 1) * (CURRENCY(VALUE(FirstFour)) / 10000))
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: c169555c-1d3f-4e72-b3dd-55f824105b41
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// Conversion exacta del texto fuente a decimal fijo, separando parte entera y fraccionaria para evitar coma flotante del conector. No recalcula el importe. Rechaza precision mayor de cuatro decimales.
+	column total_net_cash_outflows =
+			VAR TextValue = 'Forecast'[outflows_text]
+			VAR Dot = SEARCH(".", TextValue, 1, 0)
+			VAR Whole = IF(Dot > 0, LEFT(TextValue, Dot - 1), TextValue)
+			VAR Fraction = IF(Dot > 0, MID(TextValue, Dot + 1, LEN(TextValue)), "")
+			VAR FirstFour = LEFT(Fraction & "0000", 4)
+			VAR Extra = MID(Fraction & "00000", 5, LEN(Fraction & "00000"))
+			RETURN IF(SUBSTITUTE(Extra, "0", "") <> "", ERROR("Importe con mas de cuatro decimales: revisar precision del modelo"), CURRENCY(VALUE(Whole)) + IF(LEFT(TextValue, 1) = "-", -1, 1) * (CURRENCY(VALUE(FirstFour)) / 10000))
+		dataType: decimal
+		isHidden
+		formatString: #,##0.00
+		lineageTag: e0f4189c-3cb5-445f-b001-b5ef92f68d33
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition Forecast = m
+		mode: import
+		source = ```
+				let
+				    ValidIdentifier = (s as text) as text =>
+				        if Text.Length(s) > 0 and Text.Select(s, {"A".."Z", "a".."z", "0".."9", "_"}) = s
+				        then s else error "Identificador SQL inválido",
+				    Literal = (s as text) as text => "'" & Text.Replace(s, "'", "''") & "'",
+				    Source = Snowflake.Databases(pServer, pWarehouse, [Role=pRole, Implementation="2.0"]),
+				    Database = Source{[Name=pDatabase, Kind="Database"]}[Data],
+				    Query = "SELECT " & Literal(pRunId) & " AS RUN_ID, DAY_NUMBER, HQLA, TOTAL_NET_CASH_OUTFLOWS, LCR, " &
+				        "TO_VARCHAR(HQLA) AS HQLA_TEXT, TO_VARCHAR(TOTAL_NET_CASH_OUTFLOWS) AS OUTFLOWS_TEXT, " &
+				        "TO_VARCHAR(LCR) AS LCR_TEXT, TO_VARCHAR(CREATED_TIMESTAMP, 'YYYY-MM-DD""T""HH24:MI:SS.FF9') AS SOURCE_TIMESTAMP, " &
+				        "'synthetic-demo' AS DATA_CLASSIFICATION FROM " & ValidIdentifier(pSchema) & "." & ValidIdentifier(pTable) &
+				        " WHERE CREATED_TIMESTAMP = TO_TIMESTAMP_NTZ(" & Literal(pSourceTimestamp) & ")" &
+				        " AND DAY_NUMBER BETWEEN 1 AND " & Text.From(Number.RoundDown(pHorizon)),
+				    Rows = Value.NativeQuery(Database, Query, null, [EnableFolding=true]),
+				    Renamed = Table.TransformColumnNames(Rows, Text.Lower),
+				    // Los importes se convierten a decimal fijo en las columnas DAX de columns.dax.
+				    // Evitar el paso por Double del conector para conservar todos los céntimos.
+				    WithoutFloatAmounts = Table.RemoveColumns(Renamed, {"hqla", "total_net_cash_outflows"}),
+				    Typed = Table.TransformColumnTypes(WithoutFloatAmounts, {{"day_number", Int64.Type}, {"lcr", type number}, {"run_id", type text},
+				        {"source_timestamp", type text}, {"data_classification", type text}, {"hqla_text", type text},
+				        {"outflows_text", type text}, {"lcr_text", type text}})
+				in
+				    Typed
+				
+				```
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

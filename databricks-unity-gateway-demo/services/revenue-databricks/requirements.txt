@@ -1,0 +1,5 @@
+mcp==1.28.0
+databricks-sdk==0.136.0
+httpx==0.28.1
+python-dotenv==1.2.2
+uvicorn==0.54.0

@@ -1,0 +1,25 @@
+# Ejemplo de ensayo; no se ha desplegado ni validado con un binario Caddy local.
+# Requiere MCP_PUBLIC_HOST y MCP_PROVIDER_BEARER inyectados en el proceso.
+# Leer README.md ANTES de iniciar: nunca arrancar con bearer vacío.
+{
+    admin off
+    persist_config off
+    auto_https disable_redirects
+}
+
+https://{$MCP_PUBLIC_HOST} {
+    @authorized {
+        path /mcp
+        header Authorization "Bearer {$MCP_PROVIDER_BEARER}"
+    }
+    handle @authorized {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up Host 127.0.0.1:8000
+            header_up -Authorization
+            flush_interval -1
+        }
+    }
+    handle {
+        respond "Unauthorized" 401
+    }
+}

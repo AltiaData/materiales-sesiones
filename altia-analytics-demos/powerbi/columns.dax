@@ -1,0 +1,22 @@
+// Columnas calculadas de Forecast. Tipo Decimal (moneda fija), ocultas, summarizeBy=None.
+// Reconstruyen los importes fuente desde texto, sin recalcular el negocio.
+// El conector ADBC puede introducir error al convertir NUMBER(38,10) a Double.
+// Rechazan fracciones no nulas más allá de cuatro decimales: nunca redondear en silencio.
+
+hqla =
+VAR TextValue = 'Forecast'[hqla_text]
+VAR Dot = SEARCH(".", TextValue, 1, 0)
+VAR Whole = IF(Dot > 0, LEFT(TextValue, Dot - 1), TextValue)
+VAR Fraction = IF(Dot > 0, MID(TextValue, Dot + 1, LEN(TextValue)), "")
+VAR FirstFour = LEFT(Fraction & "0000", 4)
+VAR Extra = MID(Fraction & "00000", 5, LEN(Fraction & "00000"))
+RETURN IF(SUBSTITUTE(Extra, "0", "") <> "", ERROR("Importe con mas de cuatro decimales: revisar precision del modelo"), CURRENCY(VALUE(Whole)) + IF(LEFT(TextValue, 1) = "-", -1, 1) * (CURRENCY(VALUE(FirstFour)) / 10000))
+
+total_net_cash_outflows =
+VAR TextValue = 'Forecast'[outflows_text]
+VAR Dot = SEARCH(".", TextValue, 1, 0)
+VAR Whole = IF(Dot > 0, LEFT(TextValue, Dot - 1), TextValue)
+VAR Fraction = IF(Dot > 0, MID(TextValue, Dot + 1, LEN(TextValue)), "")
+VAR FirstFour = LEFT(Fraction & "0000", 4)
+VAR Extra = MID(Fraction & "00000", 5, LEN(Fraction & "00000"))
+RETURN IF(SUBSTITUTE(Extra, "0", "") <> "", ERROR("Importe con mas de cuatro decimales: revisar precision del modelo"), CURRENCY(VALUE(Whole)) + IF(LEFT(TextValue, 1) = "-", -1, 1) * (CURRENCY(VALUE(FirstFour)) / 10000))

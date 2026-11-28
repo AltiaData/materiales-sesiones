@@ -13,3 +13,38 @@ Materiales: [`databricks-unity-gateway-demo/`](databricks-unity-gateway-demo/).
 Sesión de **analítica corporativa** para el evento [Business Meeting | Beyond Banking: From AI to Value](https://www.altiacompany.com/es/insights/eventos-webinars/beyond-banking-ai-value). Los materiales preparan tres recorridos: crear un informe de Power BI conectado a Snowflake, crear una Fabric App y definir una Semantic View en Fabric. Incluyen réplicas del conjunto de datos en Fabric y Databricks para las demostraciones.
 
 Materiales: [`altia-analytics-demos/`](altia-analytics-demos/).
+
+## Un único repositorio para ambas sesiones
+
+Las dos demos son carpetas de este repositorio, sin submódulos ni repositorios Git anidados. Comparten el historial y el remoto `https://github.com/AltiaData/materiales-sesiones.git`; cada demo conserva sus dependencias, configuración e instrucciones específicas.
+
+```text
+materiales-sesiones/
+├── .github/workflows/          # Pruebas offline de analítica
+├── altia-analytics-demos/      # Snowflake, Power BI y Fabric
+├── databricks-unity-gateway-demo/  # Unity Gateway, agentes y portal
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+```powershell
+git clone https://github.com/AltiaData/materiales-sesiones.git
+Set-Location materiales-sesiones
+git pull --ff-only
+
+# Entrar en la demo antes de seguir su README.
+Set-Location altia-analytics-demos
+```
+
+Ejecuta las operaciones Git sobre este repositorio y los comandos de instalación, pruebas o ejecución desde la carpeta de la demo correspondiente. No hace falta ejecutar `git init` ni `git submodule` dentro de las demos.
+
+Los archivos `.env`, credenciales, entornos virtuales, dependencias instaladas y resultados locales permanecen excluidos de Git. Las plantillas `.env.example` sí se versionan. La integración conserva los cambios locales existentes y el README publicado; los historiales Git anteriores de las demos se han respaldado fuera del repositorio.
+
+Para comprobar analítica sin conectar con servicios cloud, desde la raíz:
+
+```powershell
+.\altia-analytics-demos\scripts\Test-Repository.ps1
+```
+
+El workflow [analytics-tests.yml](.github/workflows/analytics-tests.yml) ejecuta las pruebas offline desde `altia-analytics-demos/`. Las validaciones y operaciones de Databricks se describen en su [README](databricks-unity-gateway-demo/README.md); no se despliegan recursos al sincronizar este repositorio.

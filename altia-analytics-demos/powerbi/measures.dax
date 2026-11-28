@@ -1,0 +1,35 @@
+// Referencia para la skill oficial. Crear como medidas, no ejecutar todo como query.
+// Forecast: una ejecución; day_number entero; lcr ratio; decimales fuente conservados en *_text.
+// Tabla desconectada Objective: columna ratio, una fila 1.20. Objetivo ilustrativo.
+
+Objetivo = SELECTEDVALUE(Objective[ratio], 1.20)
+
+Cobertura puntual =
+IF(
+    HASONEVALUE(Forecast[run_id]) && HASONEVALUE(Forecast[day_number]),
+    SELECTEDVALUE(Forecast[lcr]),
+    BLANK()
+)
+
+Cobertura mínima =
+IF(HASONEVALUE(Forecast[run_id]), MIN(Forecast[lcr]), BLANK())
+
+Días bajo objetivo =
+VAR Limit = [Objetivo]
+VAR DaysBelow = COUNTROWS(FILTER(Forecast, Forecast[lcr] < Limit))
+RETURN IF(HASONEVALUE(Forecast[run_id]) && COUNTROWS(Forecast) > 0, COALESCE(DaysBelow, 0), BLANK())
+
+HQLA puntual =
+IF(HASONEVALUE(Forecast[run_id]) && HASONEVALUE(Forecast[day_number]), SELECTEDVALUE(Forecast[hqla]), BLANK())
+
+Estado de selección =
+SWITCH(TRUE(),
+    COUNTROWS(Forecast) = 0, "Sin datos para la selección",
+    NOT HASONEVALUE(Forecast[run_id]), "Selecciona una ejecución",
+    NOT HASONEVALUE(Forecast[day_number]), "Horizonte seleccionado; usa cobertura mínima",
+    "Una ejecución y un día")
+
+Ejecución = SELECTEDVALUE(Forecast[source_timestamp], "Selección ambigua")
+
+// Formatos: cobertura/objetivo 0.0%; HQLA #,##0.00; días 0.
+// Columna day_number no sumar. Ratio y stocks: summarizeBy = none.

@@ -1,0 +1,7 @@
+# Python 3.12; versiones directas verificadas para estos scripts.
+httpx==0.28.1
+databricks-sdk==0.136.0
+databricks-sql-connector==4.9.0
+mcp==1.28.0
+python-dotenv==1.2.4
+azure-identity==1.27.0

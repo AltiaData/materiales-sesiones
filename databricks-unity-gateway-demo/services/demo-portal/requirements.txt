@@ -1,0 +1,6 @@
+starlette==1.10.0
+uvicorn==0.54.0
+httpx==0.28.1
+mcp==1.28.0
+PyJWT[crypto]==2.15.1
+cryptography==50.0.2

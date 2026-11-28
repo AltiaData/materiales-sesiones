@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+tests/
+README.md
+.gitignore
+# _demo is generated from reviewed repository modules by stage_agents.py.
+!_demo/
+!_demo/*.py

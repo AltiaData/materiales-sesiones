@@ -1,0 +1,18 @@
+// Ejecutar con Authoring MCP sobre el modelo generado. Contrastar con artifacts/expected-metrics.json.
+EVALUATE
+ROW(
+    "Rows", COUNTROWS(Forecast),
+    "Runs", DISTINCTCOUNT(Forecast[run_id]),
+    "Days", DISTINCTCOUNT(Forecast[day_number]),
+    "Minimum", [Cobertura mínima],
+    "DaysBelowTarget", [Días bajo objetivo],
+    "PointWithoutDay", [Cobertura puntual],
+    "Timestamp", [Ejecución]
+)
+
+// Ejecutar separadamente. No crear medidas con los resultados de ejemplo.
+EVALUATE
+CALCULATETABLE(
+    ROW("PointDay1", [Cobertura puntual], "StockDay1", [HQLA puntual]),
+    Forecast[day_number] = 1
+)

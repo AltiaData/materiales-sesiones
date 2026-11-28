@@ -1,0 +1,29 @@
+{
+  "name": "AltiaLiquidity-c6952159.json",
+  "dataColors": [
+    "#184BFF",
+    "#A65E00",
+    "#167A6F",
+    "#6A4EA0"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#132153",
+  "tableAccent": "#184BFF",
+  "good": "#167A6F",
+  "neutral": "#A65E00",
+  "bad": "#BA2944",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 14
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 18
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28
+    }
+  }
+}

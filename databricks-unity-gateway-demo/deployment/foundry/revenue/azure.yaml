@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: mallorca-unity-gateway
+requiredVersions:
+  azd: '>=1.40.0'
+  extensions:
+    azure.ai.agents: '>=1.2.0'
+infra:
+  provider: microsoft.foundry
+services:
+  ai-project:
+    host: azure.ai.project
+  revenue:
+    host: azure.ai.agent
+    kind: hosted
+    name: revenue
+    displayName: Mallorca Revenue
+    description: Valida agregados hoteleros mediante SQL fijo y genera un analisis a traves de Unity Gateway.
+    project: src/hospitality-agents
+    language: python
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+      dependencyResolution: remote_build
+    uses: [ai-project]
+    protocols:
+      - protocol: invocations
+        version: 2.0.0
+    container:
+      resources:
+        cpu: '1'
+        memory: 2Gi
+    env:
+      MALLORCA_AGENT_ROLE: revenue
+      MALLORCA_AUTH_MODE: oauth-m2m
+      MALLORCA_CATALOG: mallorca_hospitality
+      REVENUE_DB_HOST: ${DATABRICKS_HOST}
+      REVENUE_DB_CLIENT_ID: ${REVENUE_DB_CLIENT_ID}
+      REVENUE_SQL_WAREHOUSE_ID: ${REVENUE_SQL_WAREHOUSE_ID}
+      REVENUE_MODEL_SERVICE: mallorca_hospitality.ai.revenue_llm
+      KEY_VAULT_URL: ${KEY_VAULT_URL}
+      DB_CLIENT_SECRET_NAME: revenue-db-client-secret
+      PYTHONNOUSERSITE: '1'
+  atencion:
+    host: azure.ai.agent
+    kind: hosted
+    name: atencion
+    displayName: Mallorca Atencion
+    description: Consulta condiciones de una reserva mediante MCP en Unity Gateway y genera un borrador validado sin modificar reservas.
+    project: src/hospitality-agents
+    language: python
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+      dependencyResolution: remote_build
+    uses: [ai-project]
+    protocols:
+      - protocol: invocations
+        version: 2.0.0
+    container:
+      resources:
+        cpu: '1'
+        memory: 2Gi
+    env:
+      MALLORCA_AGENT_ROLE: atencion
+      MALLORCA_AUTH_MODE: oauth-m2m
+      ATENCION_DB_HOST: ${DATABRICKS_HOST}
+      ATENCION_DB_CLIENT_ID: ${AGENT_DB_CLIENT_ID}
+      MCP_SERVICE_NAME: mallorca_hospitality.ai.condiciones_mcp
+      ATENCION_MODEL_SERVICE: mallorca_hospitality.ai.atencion_llm
+      KEY_VAULT_URL: ${KEY_VAULT_URL}
+      DB_CLIENT_SECRET_NAME: atencion-db-client-secret
+      PYTHONNOUSERSITE: '1'
+

@@ -1,0 +1,67 @@
+{
+  "basis": "Independent Decimal calculations over hash-verified Snowflake exports; not DAX execution",
+  "raw_run": "raw_b7a46f3d339c781295ba6961",
+  "lcr_run": "sf_41c6b6644dc7e9d9dcaf86c6",
+  "money_tolerance": "0.0000",
+  "ratio_absolute_tolerance": "0.0000000001",
+  "cases": [
+    {
+      "case": "fecha_global",
+      "date": "2026-11-09",
+      "unit": null,
+      "missing_maturity": {
+        "Entradas": 137,
+        "Salidas": 137
+      },
+      "metrics": {
+        "# Posiciones": 1590,
+        "Valor de posiciones (USD)": "1243769745.07",
+        "# Posiciones sin clasificacion": 1370,
+        "Cobertura de clasificacion (pct)": "13.836477987421383647798742138364779874213836477987421383647798742138364779874214",
+        "Entradas observadas (USD)": "104616549.76",
+        "Salidas observadas (USD)": "99750729.96",
+        "Saldo contractual observado (USD)": "4865819.80",
+        "# Entradas sin vencimiento": 137,
+        "# Salidas sin vencimiento": 137,
+        "Cobertura de vencimientos (pct)": "50"
+      }
+    },
+    {
+      "case": "fecha_us_treasury",
+      "date": "2026-11-09",
+      "unit": "US_TREASURY",
+      "missing_maturity": {
+        "Entradas": 16,
+        "Salidas": 16
+      },
+      "metrics": {
+        "# Posiciones": 177,
+        "Valor de posiciones (USD)": "125060796.98",
+        "# Posiciones sin clasificacion": 152,
+        "Cobertura de clasificacion (pct)": "14.124293785310734463276836158192090395480225988700564971751412429378531073446328",
+        "Entradas observadas (USD)": "10572841.97",
+        "Salidas observadas (USD)": "9385225.57",
+        "Saldo contractual observado (USD)": "1187616.40",
+        "# Entradas sin vencimiento": 16,
+        "# Salidas sin vencimiento": 16,
+        "Cobertura de vencimientos (pct)": "48.387096774193548387096774193548387096774193548387096774193548387096774193548387"
+      }
+    },
+    {
+      "case": "lcr_global",
+      "metrics": {
+        "LCR del dia (ratio)": null,
+        "LCR minimo seleccionado (ratio)": "5.570987300000",
+        "# Dias LCR": 30
+      }
+    },
+    {
+      "case": "lcr_dia_1",
+      "metrics": {
+        "LCR del dia (ratio)": "5.570987300000",
+        "LCR minimo seleccionado (ratio)": "5.570987300000",
+        "# Dias LCR": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+ "extends":"../tsconfig.json",
+ "compilerOptions":{
+  "target":"ES2022","lib":["ES2022","DOM","ESNext.Decorators"],"types":["node"],
+  "module":"NodeNext","moduleResolution":"NodeNext","composite":true,
+  "noEmit":false,"allowImportingTsExtensions":false,"declaration":true,
+  "rootDir":".","outDir":".temp/compiled","tsBuildInfoFile":".temp/schema.tsbuildinfo"
+ },
+ "include":["data/**/*.ts","connectors/**/*.ts"],"exclude":[".temp"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "ALTIA Analítica",
+  "dataColors": ["#184BFF", "#00A96B", "#132153", "#81FFC9", "#1D3EB6", "#6B7280"],
+  "background": "#FFFFFF",
+  "foreground": "#132153",
+  "tableAccent": "#184BFF",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI", "fontSize": 18, "color": "#132153"},
+    "header": {"fontFace": "Segoe UI", "fontSize": 13, "color": "#132153"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 11, "color": "#132153"}
+  }
+}

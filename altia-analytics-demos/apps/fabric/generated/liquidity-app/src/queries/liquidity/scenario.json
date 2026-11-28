@@ -1,0 +1,7 @@
+{
+ "$schema":"https://vega.github.io/schema/vega-lite/v6.json",
+ "layer":[
+  {"data":{"name":"curve"},"mark":{"type":"line","point":true},"encoding":{"x":{"field":"day_number","type":"quantitative","title":"Día"},"y":{"field":"coverage","type":"quantitative","title":"Cobertura LCR","scale":{"zero":true},"axis":{"format":".0%"}},"color":{"field":"series","type":"nominal","title":"Curva"},"tooltip":[{"field":"day_number","type":"quantitative","title":"Día"},{"field":"series","type":"nominal","title":"Curva"},{"field":"coverage","type":"quantitative","title":"LCR","format":".2%"}]}},
+  {"data":{"name":"target"},"mark":{"type":"rule","strokeDash":[5,4]},"encoding":{"y":{"field":"target","type":"quantitative"},"tooltip":[{"field":"target","type":"quantitative","title":"Objetivo ilustrativo","format":".1%"}]}}
+ ]
+}

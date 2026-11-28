@@ -1,0 +1,104 @@
+// Ejecutar cada bloque EVALUATE por separado tras Publish, en la vista de
+// consultas DAX del modelo generado. Este archivo no es una definicion YAML.
+// Comparar con expected.json; estos resultados NO se han ejecutado en Fabric.
+
+// A01: fecha_global
+EVALUATE
+CALCULATETABLE(
+    ROW(
+        "Posiciones", [# Posiciones],
+        "Valor posiciones USD", [Valor de posiciones (USD)],
+        "Posiciones sin clasificacion", [# Posiciones sin clasificacion],
+        "Cobertura clasificacion pct", [Cobertura de clasificacion (pct)],
+        "Entradas USD", [Entradas observadas (USD)],
+        "Salidas USD", [Salidas observadas (USD)],
+        "Saldo USD", [Saldo contractual observado (USD)],
+        "Entradas sin vencimiento", [# Entradas sin vencimiento],
+        "Salidas sin vencimiento", [# Salidas sin vencimiento],
+        "Cobertura vencimientos pct", [Cobertura de vencimientos (pct)]
+    ),
+    TREATAS({DATE(2026,11,9)}, 'Fecha'[date])
+)
+
+// A02: fecha_us_treasury
+EVALUATE
+CALCULATETABLE(
+    ROW(
+        "Posiciones", [# Posiciones],
+        "Valor posiciones USD", [Valor de posiciones (USD)],
+        "Posiciones sin clasificacion", [# Posiciones sin clasificacion],
+        "Cobertura clasificacion pct", [Cobertura de clasificacion (pct)],
+        "Entradas USD", [Entradas observadas (USD)],
+        "Salidas USD", [Salidas observadas (USD)],
+        "Saldo USD", [Saldo contractual observado (USD)],
+        "Entradas sin vencimiento", [# Entradas sin vencimiento],
+        "Salidas sin vencimiento", [# Salidas sin vencimiento],
+        "Cobertura vencimientos pct", [Cobertura de vencimientos (pct)]
+    ),
+    TREATAS({DATE(2026,11,9)}, 'Fecha'[date]),
+    TREATAS({"US_TREASURY"}, 'Unidad'[business_unit_id])
+)
+
+// A03: lcr_global. Puntual BLANK, minimo 5.5709873, 30 dias.
+EVALUATE
+ROW("LCR dia", [LCR del dia (ratio)],
+    "LCR minimo", [LCR minimo seleccionado (ratio)], "Dias", [# Dias LCR])
+
+// A04: lcr_dia_1. Puntual y minimo 5.5709873, un dia.
+EVALUATE
+CALCULATETABLE(
+    ROW("LCR dia", [LCR del dia (ratio)],
+        "LCR minimo", [LCR minimo seleccionado (ratio)], "Dias", [# Dias LCR]),
+    TREATAS({1}, 'LCR global'[day_number])
+)
+
+// A05: dos fechas. Todas las medidas numericas RAW de este bloque deben ser BLANK.
+EVALUATE
+CALCULATETABLE(
+    ROW("Valor posiciones", [Valor de posiciones (USD)],
+        "Entradas", [Entradas observadas (USD)], "Salidas", [Salidas observadas (USD)],
+        "Saldo", [Saldo contractual observado (USD)],
+        "Cobertura", [Cobertura de clasificacion (pct)]),
+    TREATAS({DATE(2026,11,8), DATE(2026,11,9)}, 'Fecha'[date])
+)
+
+// A06: fecha sin observaciones. Las tres medidas deben ser BLANK, no cero.
+EVALUATE
+CALCULATETABLE(
+    ROW("Valor posiciones", [Valor de posiciones (USD)],
+        "Entradas", [Entradas observadas (USD)], "Salidas", [Salidas observadas (USD)]),
+    TREATAS({DATE(2026,11,10)}, 'Fecha'[date])
+)
+
+// A07: LCR con filtro de unidad. Las tres medidas deben ser BLANK.
+EVALUATE
+CALCULATETABLE(
+    ROW("LCR dia", [LCR del dia (ratio)],
+        "LCR minimo", [LCR minimo seleccionado (ratio)], "Dias", [# Dias LCR]),
+    TREATAS({1}, 'LCR global'[day_number]),
+    TREATAS({"US_TREASURY"}, 'Unidad'[business_unit_id])
+)
+
+// A08: filtro de Activo no puede segmentar flujos. Ambas medidas deben ser BLANK.
+EVALUATE
+CALCULATETABLE(
+    ROW("Entradas", [Entradas observadas (USD)], "Salidas", [Salidas observadas (USD)]),
+    TREATAS({DATE(2026,11,9)}, 'Fecha'[date]),
+    TREATAS({FALSE()}, 'Activo'[has_source_classification])
+)
+
+// A09: filtro de contraparte no puede segmentar posiciones. Ambas deben ser BLANK.
+EVALUATE
+CALCULATETABLE(
+    ROW("Posiciones", [# Posiciones], "Valor posiciones", [Valor de posiciones (USD)]),
+    TREATAS({DATE(2026,11,9)}, 'Fecha'[date]),
+    TREATAS({"Europe"}, 'Contraparte'[region])
+)
+
+// A10: un filtro de otro lote no debe ser sustituido por la medida. Ambas BLANK.
+EVALUATE
+CALCULATETABLE(
+    ROW("Posiciones", [# Posiciones], "Valor posiciones", [Valor de posiciones (USD)]),
+    TREATAS({DATE(2026,11,9)}, 'Fecha'[date]),
+    TREATAS({"lote_no_existente"}, 'Posiciones'[ingestion_run_id])
+)

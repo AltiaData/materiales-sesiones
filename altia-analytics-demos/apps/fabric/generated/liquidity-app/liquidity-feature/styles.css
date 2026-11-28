@@ -1,0 +1,8 @@
+.liquidity{font-family:Segoe UI,Arial,sans-serif;color:#132153;background:#fff;max-width:1100px;margin:auto;padding:32px}
+.liquidity header{border-bottom:4px solid #184bff;margin-bottom:24px}.liquidity h1{font-size:2rem;margin:10px 0}
+.liquidity form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.liquidity label{display:flex;flex-direction:column;gap:8px}.liquidity input,.liquidity textarea{font:inherit;padding:12px;border:1px solid #aeb5cb;border-radius:4px}
+.liquidity button{font:inherit;background:#184bff;color:white;border:0;padding:12px 20px;cursor:pointer;border-radius:4px}
+.liquidity button:disabled{opacity:.45;cursor:default}.liquidity .result{margin-top:24px;padding:18px;background:#c0ffe4;min-height:25px}
+.liquidity .context{font-size:.9rem;overflow-wrap:anywhere}.liquidity .saved li{padding:12px 0;overflow-wrap:anywhere}.liquidity .status{min-height:26px}
+@media(max-width:700px){.liquidity{padding:16px}.liquidity form{grid-template-columns:1fr}}

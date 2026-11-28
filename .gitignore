@@ -1,0 +1,24 @@
+# Configuración y credenciales locales; las plantillas se versionan.
+.env
+.env.*
+!.env.example
+!.env.*.example
+.secrets/
+.local/
+.databrickscfg
+*.pem
+*.p8
+*.key
+*.pfx
+
+# Dependencias, cachés y salidas locales comunes a las demos.
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

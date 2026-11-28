@@ -1,0 +1,18 @@
+/// Tabla de utilidad desconectada: objetivo ilustrativo 1,20; no es un umbral regulatorio.
+table Objective
+	isHidden
+	lineageTag: 585548e3-21c6-4492-8ce6-9acb0c35706c
+
+	column ratio
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b8dbbbac-5f7b-460b-adac-5689cb367ba8
+		summarizeBy: sum
+		sourceColumn: ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Objective = m
+		mode: import
+		source = #table(type table [ratio = number], {{1.20}})
+

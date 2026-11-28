@@ -1,0 +1,36 @@
+{
+  "review_date": "2026-11-21",
+  "source_path": "C:\\Repos\\sfguide-liquidity-risk-agent",
+  "head_commit": "63e8da1ec175cb9831ee63e4f4bc133adc576a15",
+  "scope": "Working-tree files read only. Hashes identify reviewed content, not a clean-tree assertion.",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "fe067536d51f0a7d7a46e586b48a5bf633808857d01e316a63db3a319ccc35ec"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    {
+      "path": "scripts/setup.sql",
+      "sha256": "193966bbe14f810953687d8aa6958d7f065447ce4fb76963075f88a6fb2ccca9"
+    },
+    {
+      "path": "notebooks/prod_calculations.py",
+      "sha256": "1b376d49f9ab0943589b6b7e11c8b39e181995eee4a568ff11040e7f1a397196"
+    },
+    {
+      "path": "demo/sql/08_consultas_demo.sql",
+      "sha256": "465dbf74393f40126a1f4b5f246bcf24d99a875767730d1896e1a06717f2c61d"
+    },
+    {
+      "path": "demo/sql/03_vista_semantica.sql",
+      "sha256": "6091097567dd41b62ec3c79e1264f0e4f29e4a32785af08eab95fcb29966d0b1"
+    },
+    {
+      "path": "altia-liquidity/server/app.py",
+      "sha256": "3660314f306e62fce7050b68f5b8686be53b6485e0605be75672053c8e5f559d"
+    }
+  ]
+}

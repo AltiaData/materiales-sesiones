@@ -1,0 +1,26 @@
+.venv/
+.secrets/
+__pycache__/
+*.pyc
+*.egg-info/
+.env
+.env.*
+!.env.example
+config/*.env
+!config/*.env.example
+data/snapshots/*
+!data/snapshots/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+# The integrated Fabric App source and lockfile are versioned; its generated
+# metadata, schema caches and credentials are excluded by its own .gitignore.
+node_modules/
+dist/
+*.local.*
+*.pem
+*.p8
+*.key
+*.pfx
+.pbi/
+.rayfin/
+.DS_Store

@@ -1,0 +1,7 @@
+EVALUATE
+SELECTCOLUMNS(
+ FILTER('Forecast', 'Forecast'[run_id] = "sf_41c6b6644dc7e9d9dcaf86c6" && 'Forecast'[day_number] >= 1 && 'Forecast'[day_number] <= 30),
+ "run_id", 'Forecast'[run_id], "day_number", 'Forecast'[day_number],
+ "lcr_text", 'Forecast'[lcr_text], "source_timestamp", 'Forecast'[source_timestamp],
+ "data_classification", 'Forecast'[data_classification], "coverage", [Cobertura puntual]
+) ORDER BY [day_number]

@@ -1,0 +1,62 @@
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pServer = "ifaktfs-ol24581.snowflakecomputing.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f1ea3e57-6b23-4bf1-9522-ed1d65035910
+
+	annotation PBI_ResultType = Text
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pWarehouse = "MY_WH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1ea74ad0-a62e-474b-b0bc-3c72e06f607a
+
+	annotation PBI_ResultType = Text
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pRole = "FABRIC_ROLE" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0fbf7b23-f5cd-401b-8e5f-510cd802f5b8
+
+	annotation PBI_ResultType = Text
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pDatabase = "LIQUIDITY_RISK_DB" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c6f948ee-b6ee-4822-8371-e7d8c680a592
+
+	annotation PBI_ResultType = Text
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pSchema = "PRESENTATION" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 82e11562-480d-4df0-8289-08493148a7b0
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navegación
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pTable = "LCR" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d07b7389-ccfb-4122-b5ba-519376d729ff
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navegación
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pSourceTimestamp = "2026-11-09T08:11:32.130000000" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f477842c-9f1b-458a-b25a-ba320ed50d23
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navegación
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pRunId = "sf_41c6b6644dc7e9d9dcaf86c6" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4d84244d-56e1-43a9-88c3-fc459e38b8f3
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navegación
+
+/// Parámetro público de la ejecución fijada; sin credenciales.
+expression pHorizon = 30 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: 627d398c-0f94-4d03-a0e5-fbca2303b319
+
+	annotation PBI_ResultType = Number
+

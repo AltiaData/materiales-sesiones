@@ -1,0 +1,20 @@
+model 'Altia Liquidity Demo'
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["Forecast","Objective","pServer","pWarehouse","pRole","pDatabase","pSchema","pTable","pSourceTimestamp","pRunId","pHorizon"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+ref table Forecast
+ref table Objective
+
+ref cultureInfo es-ES
+

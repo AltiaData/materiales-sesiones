@@ -1,0 +1,28 @@
+# Configuración, credenciales y archivos locales
+.env
+.env.*
+!.env.example
+.databrickscfg
+*.pem
+*.key
+*.pfx
+.local/
+
+# Entornos y archivos generados
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.log
+
+# Resultados de ejecuciones: conservar localmente, sin versionar
+evidencias/
+runs/*
+!runs/README.md
+
+# Archivos del sistema
+Thumbs.db
+.DS_Store
+.azure
