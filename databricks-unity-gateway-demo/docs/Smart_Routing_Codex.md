@@ -1,0 +1,120 @@
+# Demo: Codex con Smart Routing y consumo en Unity Gateway
+
+La demo mantiene **Codex como agente** y utiliza **Omnigent con Smart Routing como selector de modelo**. Compara dos ejercicios sintéticos de hotelería con modelo fijo y con selección automática. La preparación es offline; no instala herramientas, no modifica presupuestos y no hace inferencias.
+
+**Compatibilidad revisada el 29/11/2026:** Smart Routing para `ug codex` está pausado. La documentación de Databricks mantiene el recorrido de Omnigent con Codex: elegir **Codex** como harness y **Smart Routing** en su selector de modelo. No selecciones Smart Routing como harness, porque eso permite cambiar también de agente. [Selección de modelos y Smart Routing](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/coding-agent-model-selection), [cambio del 5 de noviembre](https://learn.microsoft.com/en-us/azure/databricks/release-notes/unity-gateway/).
+
+## Preparar los cuatro ejercicios sin consumo
+
+Desde `databricks-unity-gateway-demo/`:
+
+```powershell
+python .\tools\prepare_codex_routing_demo.py plan
+python .\tools\prepare_codex_routing_demo.py check
+python .\tools\prepare_codex_routing_demo.py prepare
+```
+
+`check` solo localiza ejecutables en PATH: no confirma versiones, autenticación, permisos ni que el router esté activo. `prepare` imprime la carpeta nueva de trabajo:
+
+```text
+runs/codex_routing_<id>/
+  GUIA.md
+  manifest.json
+  observations.csv
+  01_occupancy_fixed/     # Codex, modelo fijo
+  02_occupancy_smart/     # Codex, Smart Routing
+  03_allocation_smart/    # Codex, Smart Routing
+  04_allocation_fixed/    # Codex, mismo modelo fijo de la primera sesión
+```
+
+Cada ejercicio contiene `hotel.py`, `checks.py`, `PROMPT.txt` y `AGENTS.md`. Las dos variantes de cada tarea parten de los mismos archivos y prompt. Las carpetas nuevas evitan reutilizar soluciones; **no son sandboxes**. No se crea ningún `.git` ni subrepositorio. Las evidencias quedan fuera de Git mediante la exclusión existente de `runs/`.
+
+Los ejercicios están incompletos deliberadamente: sus pruebas deben fallar antes de que Codex los resuelva. No interpretes esos fallos iniciales como una avería de la demo.
+
+| Ejercicio | Qué se pide a Codex | Criterio visible |
+|---|---|---|
+| Ocupación | Corregir la media de porcentajes y validar entradas | 60/80 y 10/20 dan 70 %, no 62,5 % |
+| Asignación de habitaciones | Maximizar ingreso con un grupo indivisible, ventas directas y comisión OTA | Con 10 habitaciones: grupo 6, directas 4, OTA 0; neto 1.360 USD |
+
+El segundo ejercicio exige considerar combinaciones: vender primero ocho habitaciones directas produce 1.348,80 USD, inferior al óptimo. No se utilizan reservas ni datos reales.
+
+## Conectar Codex a Omnigent en Windows
+
+Requiere la preview **Omnigent** del workspace, **Enhanced Unity Gateway** de la cuenta, región compatible y permisos `EXECUTE` sobre los modelos candidatos. Usa modelos facturados a Databricks para la comparación de consumo de Unity Gateway; una suscripción ChatGPT no es equivalente a esa facturación. Verifica disponibilidad de Smart Routing en el workspace antes de presentar.
+
+En este equipo se ha localizado Codex y se ha comprobado la ausencia de `omni` y `databricks` en PATH; no se ha probado todavía una sesión real. La guía oficial pide Python 3.12+, Node.js 22 LTS o posterior, Git y Databricks CLI. Instalación y conexión desde una terminal interactiva:
+
+```powershell
+# Preparación del entorno: no ejecuta las tareas del modelo.
+winget install Databricks.DatabricksCLI
+# Abre una terminal nueva si la instalación actualiza PATH.
+databricks --version
+uv tool install --python 3.12 "omnigent[databricks]"
+omni --version
+omni setup
+```
+
+En el asistente elige **Codex**, y como proveedor **Databricks**, con este workspace:
+
+```text
+https://adb-7405608238709314.14.azuredatabricks.net
+```
+
+Comprueba que Codex queda configurado con ese proveedor. El asistente puede ofrecer instalar o actualizar su CLI. No elijas una suscripción o API key de otro proveedor para este recorrido. La configuración es específica de cada harness.
+
+```powershell
+omni login https://adb-7405608238709314.14.azuredatabricks.net
+omni host --server https://adb-7405608238709314.14.azuredatabricks.net
+```
+
+Abre [Omnigent del workspace](https://adb-7405608238709314.14.azuredatabricks.net/omnigent). En **New session**, selecciona el equipo registrado, la carpeta concreta del ejercicio y **Codex**. Para las sesiones `smart`, abre el engranaje del harness y elige **Smart Routing** como modelo. Para `fixed`, selecciona explícitamente un modelo disponible y usa el mismo en ambas tareas. No presupongas que fijar un nombre de modelo desactiva una configuración automática: confirma la selección en la interfaz.
+
+En Windows nativo, usa esta interfaz web: los wrappers de terminal basados en tmux no están disponibles. El host debe permanecer encendido y conectado durante la demo. [Inicio rápido de Databricks](https://learn.microsoft.com/en-us/azure/databricks/omnigent/quickstart), [requisitos y registro del host](https://developers.databricks.com/docs/omnigent/quickstart).
+
+En un host macOS/Linux compatible, la alternativa de terminal documentada para el recorrido automático es, desde la carpeta del ejercicio:
+
+```bash
+omni codex --smart-routing --server https://adb-7405608238709314.14.azuredatabricks.net
+```
+
+No uses `ug codex --enable-smart-routing` para esta demo. Si la instalación no ofrece la combinación Codex + Smart Routing, detén el recorrido y comprueba versión, previews y disponibilidad; una sesión con modelo fijo no demuestra enrutamiento inteligente.
+
+## El límite de 5 USD requiere separar preparación y ejecución
+
+**Los tres comandos del preparador hacen cero llamadas de inferencia. No hay un modo `run` que arranque un agente sin un límite verificable.** El registro de reservas de `generate_gateway_load.py` no intercepta las llamadas de Codex/Omnigent, y un prompt que pida gastar poco no constituye un control económico.
+
+El presupuesto consultado en esta cuenta, `presupuesto-hospitality`, tiene un umbral compartido de **50 USD/mes**, con email y bloqueo. No impone el límite de 5 USD solicitado para la prueba. Los detalles y las reservas del generador están en [Carga controlada](Carga_controlada_Unity_Gateway.md).
+
+Para un ensayo nativo, prepara previamente un presupuesto de Unity Gateway con **bloqueo**, de ámbito aislado para la identidad de la demo, y un umbral pequeño —por ejemplo, 1 USD para todo el ensayo—. Verifica que realmente aplica al usuario, workspace y modelos elegidos, y consulta el consumo previo. Ese importe debe salir del margen restante de los 5 USD de la campaña, contando también cualquier carga anterior; no son cinco dólares adicionales. No cambies el presupuesto compartido de 50 USD para conseguir una barra más visible.
+
+Databricks advierte que el bloqueo se basa en estimaciones, puede retrasarse y no cancela solicitudes activas. Por ello **tampoco un presupuesto de 1 USD garantiza una factura absoluta inferior a 5 USD**. Si el máximo de 5 USD es una condición estricta, conserva este recorrido en preparación offline hasta disponer de un límite efectivo validado para todas las llamadas del agente. Esta demo no instala ni certifica dicho límite. [Limitaciones de presupuestos](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/budgets#limitations).
+
+Los prompts reducen trabajo a una corrección, una ejecución de pruebas y un resumen corto, con un máximo solicitado de un subagente Codex sin delegación recursiva. No habilites aprobación global ni añadas MCP, búsquedas web o ciclos de reparación para esta demostración. Son restricciones del ejercicio, no garantías técnicas de gasto.
+
+## Guion para presentar y recoger evidencias
+
+1. **Antes de enviar prompts:** abre Usage Dashboard y el presupuesto aplicable; anota usuario, periodo y consumo previo. Muestra que el harness seleccionado es Codex. Verifica el proveedor Databricks y el estado de Smart Routing.
+2. **Sesión nueva por fila:** sigue el orden de `manifest.json`; usa su carpeta y pega el contenido íntegro de `PROMPT.txt`. No continúes una conversación anterior ni ejecutes dos sesiones en paralelo. El cambio de orden entre tareas reduce parte del sesgo de calentamiento, pero cuatro sesiones no constituyen un benchmark.
+3. **Resultado de programación:** conserva el diff de `hotel.py` y la salida de `python checks.py`. Registra si todas las comprobaciones pasan. Si el agente falla, termina esa sesión y registra el fallo; no ocultes el coste con reintentos.
+4. **Decisión de enrutamiento:** registra el modelo real y, si existen, los modelos de los subagentes mostrados por la sesión o trazas. No uses como evidencia que el modelo diga «soy X». Comprueba que el harness sigue siendo Codex. Un modelo distinto no demuestra por sí solo que Smart Routing estuviera activo.
+5. **Consumo:** identifica las sesiones en Unity Gateway → Gobernar → Traces / Usage Dashboard y copia sus IDs, ventana UTC, modelos, tokens y costes a `observations.csv`. Identifica la fuente de cada coste; no mezcles estimaciones del cliente con costes de Gateway. La plantilla deja esas celdas vacías hasta observar datos reales.
+6. **Comparativa:** compara fijo frente a smart dentro de cada tarea, con igual alcance de costes y calidad suficiente. Calcula `ahorro USD = coste fijo - coste smart` y, solo si el coste fijo es positivo, `ahorro % = 100 * ahorro USD / coste fijo`. Un valor negativo significa mayor coste con routing. Incluye sobrecoste del router/subagentes cuando la fuente permita atribuirlo; si no, indica la limitación.
+7. **Presupuesto:** muestra el consumo observado frente al umbral aplicable y su hora de actualización. No atribuyas todo el cambio a la demo si hubo otro tráfico. Si los datos aún no han llegado, conserva IDs y completa después; no generes más carga para forzar visibilidad. [Seguimiento de uso](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/usage-tracking).
+
+El router puede elegir el mismo modelo para ambas tareas o no reducir el coste. El resultado válido de la demo es enseñar una decisión automática verificable, su calidad y su consumo observado, no prometer ahorro ni un modelo específico. La comparación con selección fija sigue siendo útil cuando el router toma la misma decisión.
+
+Al terminar, cierra las sesiones y detén el host registrado:
+
+```powershell
+omni host stop --server https://adb-7405608238709314.14.azuredatabricks.net
+```
+
+No lo detengas si ese host mantiene otras sesiones que necesites conservar.
+
+## Comprobaciones locales de la preparación
+
+```powershell
+python -m unittest discover -s tools/tests -p test_prepare_codex_routing_demo.py -v
+```
+
+Comprueban que las variantes parten del mismo ejercicio, que se conservan los originales, que no hay sobrescrituras ni subrepos y que las observaciones permanecen vacías. También validan los criterios numéricos con soluciones de referencia locales. No prueban el servicio remoto ni generan consumo.

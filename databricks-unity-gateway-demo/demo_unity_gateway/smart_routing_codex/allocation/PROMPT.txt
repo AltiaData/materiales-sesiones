@@ -1,0 +1,10 @@
+Demo hospitality: implementa allocate_rooms(capacity) en hotel.py. Decide entre
+aceptar un grupo indivisible de 6 habitaciones por 800 USD o rechazarlo, vender
+hasta 8 habitaciones directas a 140 USD cada una, y hasta 10 vía OTA a 130 USD
+menos el 12 % de comisión exclusivamente sobre OTA. No superes capacidad.
+Maximiza el ingreso neto con una solución exacta, no una regla voraz por tarifa.
+Usa Decimal. En empates prefiere menos OTA y después menos habitaciones de grupo.
+Devuelve las claves group, direct, ota, net_usd. Rechaza capacidad negativa o
+no entera, incluidos booleanos. Sigue AGENTS.md: biblioteca estándar, sin red,
+conserva checks.py y ejecútalo una vez. Si delegas, máximo un subagente Codex
+sin imponer modelo. Explica brevemente por qué una elección voraz puede fallar.

@@ -20,7 +20,7 @@ Las dos demos son carpetas de este repositorio, sin submódulos ni repositorios 
 
 ```text
 materiales-sesiones/
-├── .github/workflows/          # Pruebas offline de analítica
+├── .github/workflows/          # Pruebas offline de las demos
 ├── altia-analytics-demos/      # Snowflake, Power BI y Fabric
 ├── databricks-unity-gateway-demo/  # Unity Gateway, agentes y portal
 ├── .gitignore
@@ -48,3 +48,7 @@ Para comprobar analítica sin conectar con servicios cloud, desde la raíz:
 ```
 
 El workflow [analytics-tests.yml](.github/workflows/analytics-tests.yml) ejecuta las pruebas offline desde `altia-analytics-demos/`. Las validaciones y operaciones de Databricks se describen en su [README](databricks-unity-gateway-demo/README.md); no se despliegan recursos al sincronizar este repositorio.
+
+El workflow [gateway-load-tests.yml](.github/workflows/gateway-load-tests.yml) comprueba los controles de coste del [generador de carga de Unity Gateway](databricks-unity-gateway-demo/docs/Carga_controlada_Unity_Gateway.md) sin credenciales ni inferencias.
+
+La [demo de Smart Routing con Codex](databricks-unity-gateway-demo/docs/Smart_Routing_Codex.md) prepara ejercicios comparables para Codex + Omnigent, con comprobaciones locales y una plantilla de evidencias de consumo.

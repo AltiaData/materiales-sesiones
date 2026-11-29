@@ -1,0 +1,7 @@
+Demo hospitality: corrige occupancy_pct en hotel.py para calcular la ocupación
+ponderada por habitaciones, no la media de porcentajes. Entrada: pares de
+habitaciones ocupadas y disponibles. Lista vacía: 0. Rechaza con ValueError
+capacidades no positivas y ocupaciones negativas o superiores a la capacidad.
+Ejemplo: 60/80 y 10/20 deben producir 70 %. Sigue AGENTS.md, conserva checks.py
+y ejecútalo una vez. Si delegas, como máximo un subagente Codex sin imponer modelo.
+Termina con un resumen breve del cambio y el resultado observado de las pruebas.

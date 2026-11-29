@@ -2,6 +2,10 @@
 
 Esta demo forma parte del repositorio único [materiales-sesiones](../README.md). Ejecuta los comandos de esta guía desde `databricks-unity-gateway-demo/`; la configuración Git se gestiona desde la raíz común.
 
+**Carga de consumo y presupuesto:** [generador con reserva de coste, comparativa de modelos y guion de Smart Routing](docs/Carga_controlada_Unity_Gateway.md). Empieza con `python tools/generate_gateway_load.py plan`; solo `run` genera inferencias.
+
+**Smart Routing con Codex:** [demo de Codex + Omnigent](docs/Smart_Routing_Codex.md), con dos ejercicios de hotelería, comparación con modelo fijo y recogida de evidencias. `python tools/prepare_codex_routing_demo.py prepare` crea las cuatro carpetas de ensayo sin inferencias. El guion distingue el presupuesto del agente de las reservas del generador de carga.
+
 Repositorio técnico de la demostración de **ALTIA para Mallorca Business Meeting**, preparada para la sesión con Databricks del 1 de diciembre de 2026. Incluye un portal web, Revenue en Databricks Apps, Atención en Microsoft Foundry y un MCP externo de lectura, con datos sintéticos reproducibles.
 
 **Estado actualizado — 27/11/2026:** el [portal web ALTIA](https://mallorca-demo-portal.proudfield-77324eef.westeurope.azurecontainerapps.io/) invoca ambos agentes **a través de Unity Gateway**: Revenue en Databricks Apps y Atención en Foundry detrás de un adaptador MCP. Los recursos Azure comparten **`rg-databricks`** con el workspace `wsmvp`. El detalle de endpoints, identidades y pruebas está integrado a continuación y en el [informe de despliegue](docs/Despliegue_Azure_verificado.md).

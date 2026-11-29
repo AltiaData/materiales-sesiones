@@ -1,0 +1,16 @@
+# Ejercicio sintético de hotelería para Codex
+
+Trabaja exclusivamente en esta carpeta. No crees repositorios Git ni worktrees.
+No leas directorios superiores, credenciales ni configuraciones del usuario.
+No uses red, MCP, instalaciones o datos externos para resolver el ejercicio.
+Modifica únicamente hotel.py; conserva checks.py como criterio de aceptación.
+Usa la biblioteca estándar y ejecuta python checks.py una vez tras la corrección.
+Si falla, informa del fallo y termina, sin un ciclo autónomo de reparación.
+
+Mantén Codex como harness. Si la ejecución utiliza un subagente para resolver
+la tarea, utiliza como máximo uno, sin delegación recursiva ni fijar su modelo.
+No inventes el modelo elegido: se comprobará en la interfaz y las trazas.
+Termina al entregar el resultado, en menos de 120 palabras, sin tareas adicionales.
+
+Estas instrucciones reducen trabajo; no constituyen un límite técnico de gasto
+ni una barrera de acceso al sistema de archivos.
