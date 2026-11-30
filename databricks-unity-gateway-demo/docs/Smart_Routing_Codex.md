@@ -1,6 +1,6 @@
 # Demo: Codex con Smart Routing y consumo en Unity Gateway
 
-La demo mantiene **Codex como agente** y utiliza **Omnigent con Smart Routing como selector de modelo**. Compara dos ejercicios sintéticos de hotelería con modelo fijo y con selección automática. La preparación es offline; no instala herramientas, no modifica presupuestos y no hace inferencias.
+Esta referencia prepara la comparación de **Codex como agente** con modelo fijo y con **Smart Routing en Omnigent como selector de modelo**. El recorrido automático sigue pendiente de validación. Para presentar lo que está comprobado, sigue el [guion único](Paso_a_paso_todas_las_demos.md#9-demo-7-codex-con-qwen-y-preparación-de-smart-routing). Los dos ejercicios sintéticos de hotelería se preparan offline, sin instalar herramientas, modificar presupuestos ni hacer inferencias.
 
 **Ensayo real actualizado el 29/11/2026:** Managed Configuration y Smart Routing de la cuenta activados, autenticación nativa corregida y **Qwen3.5 122B A10B seleccionado como modelo fijo de Codex**. Una petición real aceptó `parallel_tool_calls=true` y una herramienta de tipo función, con respuesta `OK`. El selector sigue vacío; el ejercicio completo con Qwen y una decisión real de Smart Routing aún no están validados. Véase el [resultado y los comandos de operación](Ejecucion_real_Codex.md).
 

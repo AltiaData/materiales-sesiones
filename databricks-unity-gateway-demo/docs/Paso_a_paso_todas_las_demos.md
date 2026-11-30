@@ -4,6 +4,8 @@ Guía del presentador para el entorno **wsmvp**, revisada el **30/11/2026**. El 
 
 Esta guía cubre las demos de `databricks-unity-gateway-demo`, que son las de esta sesión. Los comandos se ejecutan desde esa carpeta dentro del repositorio único. Preparar esta guía no ha ejecutado nuevas inferencias ni cambiado permisos.
 
+**Este es el único guion vigente.** El [inventario y plan de limpieza](Inventario_y_limpieza.md) distingue los agentes actuales del Revenue antiguo de Foundry y detalla qué conservar o eliminar. El código y los diagramas se mantienen; los documentos anteriores se apartaron del árbol activo.
+
 ## 1. Elige el recorrido antes de compartir pantalla
 
 | Orden | Demo | Tiempo orientativo | Pantalla principal | Estado observado |
@@ -77,7 +79,7 @@ foreach ($DemoHealthUrl in $DemoHealthUrls) {
 }
 ```
 
-Los endpoints de salud comprueban el proceso; no demuestran una inferencia o una consulta SQL correcta. No reanudes las 34 sesiones históricas de Foundry: las nuevas peticiones de Atención crean su propia sesión.
+Los endpoints de salud comprueban el proceso; no demuestran una inferencia o una consulta SQL correcta. No reanudes sesiones históricas de Foundry: las nuevas peticiones de Atención crean su propia sesión. La consulta del 30/11 a las 19:18 CET encontró 38 registros de sesión `idle`: 34 de Atención y 4 del Revenue antiguo; no implica que se hayan eliminado.
 
 ### 2.3. Deja abiertas estas pestañas
 

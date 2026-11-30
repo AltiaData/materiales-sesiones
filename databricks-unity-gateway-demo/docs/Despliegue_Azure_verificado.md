@@ -2,7 +2,7 @@
 
 Estado del **27/11/2026**: el portal ALTIA invoca ambos agentes **exclusivamente a través de servicios MCP de Unity Gateway**. Revenue se ejecuta como agente Python con servidor propio dentro de Databricks Apps; Atención permanece en Microsoft Foundry detrás de un adaptador MCP en Azure Container Apps. El LLM y el MCP de condiciones mantienen sus llamadas gobernadas por Gateway.
 
-Este documento sustituye el [despliegue inicial con dos agentes Foundry y portal directo](historico/Despliegue_Azure_inicial_2026-11-27.md). Los resultados de ese despliegue se conservan como históricos, sin confundirlos con las pruebas de la arquitectura actual.
+Esta referencia conserva las pruebas de aceptación del despliegue híbrido del 27/11. Para presentar usa el [guion único](Paso_a_paso_todas_las_demos.md); para ver los recursos reconsultados el 30/11 y decidir qué eliminar, usa el [inventario y plan de limpieza](Inventario_y_limpieza.md). La propuesta y el despliegue inicial con dos agentes Foundry se retiraron del árbol activo con copia local recuperable.
 
 ## El portal entra por Gateway y distingue las dos plataformas
 
@@ -108,7 +108,7 @@ Las respuestas y pruebas se guardan en `runs/` y `.local/hybrid/`, excluidos de 
 - [Revenue en Databricks Apps](../services/revenue-databricks/README.md), [despliegue](../tools/deploy_revenue_app.py).
 - [Adaptador Atención](../services/atencion-agent-mcp/README.md), [infraestructura](../deployment/atencion-agent-mcp/README.md).
 - [Principales y registro de servicios](../tools/configure_hybrid_gateway.py), [aceptación del portal](../tools/test_portal_remote.py).
-- [Guion de la demo híbrida](Guion_demos_Azure_Foundry.md) y [draw.io editable de tres pestañas](arquitectura/Arquitectura_demo_ALTIA.drawio).
+- [Guion único de todas las demos](Paso_a_paso_todas_las_demos.md) y [draw.io editable de tres pestañas](arquitectura/Arquitectura_demo_ALTIA.drawio).
 
 El proyecto local conserva `.venv` Python3.12; los requisitos de cada nuevo servicio están fijados en su carpeta. El agente Atención conserva su runtime Foundry Python3.13. Revenue normaliza el host sin esquema que inyecta Databricks Apps antes de utilizar la autenticación del SDK.
 

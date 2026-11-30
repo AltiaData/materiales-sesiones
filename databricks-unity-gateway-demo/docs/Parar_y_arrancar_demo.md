@@ -2,7 +2,9 @@
 
 El lanzador [Control-Demo.ps1](../tools/Control-Demo.ps1) permite consultar, detener y restaurar los recursos de aplicación de la demo. Conserva el estado previo en `.local/power/state.json`, sin secretos. **Crear el script no detiene recursos**: hay que ejecutar `-Accion Detener` para aplicar la parada.
 
-## Comandos desde la raíz del repositorio
+## Comandos desde la carpeta de la demo
+
+Ejecutar desde `C:\repos-altiadata\materiales-sesiones\databricks-unity-gateway-demo`, no desde la raíz común de `materiales-sesiones`. Este procedimiento es una referencia operativa del [guion principal](Paso_a_paso_todas_las_demos.md); para eliminar recursos, consultar el [plan de limpieza](Inventario_y_limpieza.md).
 
 ```powershell
 # Consultar sin arrancar recursos ni llamar a los agentes
@@ -66,7 +68,7 @@ La selección se guarda al iniciar el ciclo. No puede ampliarse en una repetici�
 
 Una Databricks App detenida deja de facturar su cómputo y conserva su configuración. [Estados de Apps](https://learn.microsoft.com/en-us/azure/databricks/dev-tools/databricks-apps/key-concepts#app-status). Permanecen los recursos compartidos de `rg-databricks`, Unity Catalog y Gateway, Foundry, ACR, almacenamiento, Key Vault y observabilidad; algunos pueden seguir generando cargos. No se elimina ningún recurso.
 
-Se han superado **16 pruebas automatizadas** del controlador: orden de parada/arranque, restauración exacta, repetición, simulación sin escrituras, warehouse opcional, parada y arranque parciales, cambios no aplicados, bloqueo concurrente y rechazo de cambios de despliegue. El ensayo remoto de `Detener -WhatIf` consulta la infraestructura real y no cambia su estado. **El ciclo real de parada/arranque no se ha ejecutado como parte de la creación del script**, para mantener disponible la demo.
+Se superaron **16 pruebas automatizadas** del controlador: orden de parada/arranque, restauración exacta, repetición, simulación sin escrituras, warehouse opcional, parada y arranque parciales, cambios no aplicados, bloqueo concurrente y rechazo de cambios de despliegue. El ensayo remoto de `Detener -WhatIf` consulta la infraestructura real y no cambia su estado. Posteriormente se realizaron operaciones reales de parada y arranque: el arranque comprobado el 30/11 a las 18:13 CET se conserva en `.local/power/start-20261130.json`. Consultar `Estado` para conocer la situación actual; no se ejecutó otro ciclo para reorganizar la documentación.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tools/tests -p test_demo_power.py
