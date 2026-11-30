@@ -2,6 +2,8 @@
 
 La demo mantiene **Codex como agente** y utiliza **Omnigent con Smart Routing como selector de modelo**. Compara dos ejercicios sintéticos de hotelería con modelo fijo y con selección automática. La preparación es offline; no instala herramientas, no modifica presupuestos y no hace inferencias.
 
+**Ensayo real actualizado el 29/11/2026:** Managed Configuration y Smart Routing de la cuenta activados, autenticación nativa corregida y **Qwen3.5 122B A10B seleccionado como modelo fijo de Codex**. Una petición real aceptó `parallel_tool_calls=true` y una herramienta de tipo función, con respuesta `OK`. El selector sigue vacío; el ejercicio completo con Qwen y una decisión real de Smart Routing aún no están validados. Véase el [resultado y los comandos de operación](Ejecucion_real_Codex.md).
+
 **Compatibilidad revisada el 29/11/2026:** Smart Routing para `ug codex` está pausado. La documentación de Databricks mantiene el recorrido de Omnigent con Codex: elegir **Codex** como harness y **Smart Routing** en su selector de modelo. No selecciones Smart Routing como harness, porque eso permite cambiar también de agente. [Selección de modelos y Smart Routing](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/coding-agent-model-selection), [cambio del 5 de noviembre](https://learn.microsoft.com/en-us/azure/databricks/release-notes/unity-gateway/).
 
 ## Preparar los cuatro ejercicios sin consumo
@@ -42,7 +44,7 @@ El segundo ejercicio exige considerar combinaciones: vender primero ocho habitac
 
 Requiere la preview **Omnigent** del workspace, **Enhanced Unity Gateway** de la cuenta, región compatible y permisos `EXECUTE` sobre los modelos candidatos. Usa modelos facturados a Databricks para la comparación de consumo de Unity Gateway; una suscripción ChatGPT no es equivalente a esa facturación. Verifica disponibilidad de Smart Routing en el workspace antes de presentar.
 
-En este equipo se ha localizado Codex y se ha comprobado la ausencia de `omni` y `databricks` en PATH; no se ha probado todavía una sesión real. La guía oficial pide Python 3.12+, Node.js 22 LTS o posterior, Git y Databricks CLI. Instalación y conexión desde una terminal interactiva:
+En este equipo ya se ha instalado un entorno aislado Windows y otro en WSL Ubuntu, con Omnigent 0.23.0, Codex 0.172.0, Python 3.12, Node 24.16.0, Databricks CLI 1.28.0 y tmux 3.5a. Usa los comandos del [ensayo real](Ejecucion_real_Codex.md) para operarlo. Para una instalación nueva y genérica, la guía oficial pide Python 3.12+, Node.js 22 LTS o posterior, Git y Databricks CLI:
 
 ```powershell
 # Preparación del entorno: no ejecuta las tareas del modelo.
@@ -81,7 +83,7 @@ No uses `ug codex --enable-smart-routing` para esta demo. Si la instalación no 
 
 ## El límite de 5 USD requiere separar preparación y ejecución
 
-**Los tres comandos del preparador hacen cero llamadas de inferencia. No hay un modo `run` que arranque un agente sin un límite verificable.** El registro de reservas de `generate_gateway_load.py` no intercepta las llamadas de Codex/Omnigent, y un prompt que pida gastar poco no constituye un control económico.
+**Los tres comandos del preparador hacen cero llamadas de inferencia.** El ejecutor separado `run_prepared_codex_session.py` exige una sesión previamente preparada, reserva persistida de 1 USD y políticas de servidor de 0,25 USD y seis llamadas a herramientas. Para Smart consulta el catálogo de Codex; para modelo fijo verifica su publicación y la configuración de la sesión. Se niega a repetir un envío ya intentado. El registro de reservas no intercepta las llamadas internas de Codex/Omnigent; las políticas pueden actuar en límites de turno y no certifican una factura máxima.
 
 El presupuesto consultado en esta cuenta, `presupuesto-hospitality`, tiene un umbral compartido de **50 USD/mes**, con email y bloqueo. No impone el límite de 5 USD solicitado para la prueba. Los detalles y las reservas del generador están en [Carga controlada](Carga_controlada_Unity_Gateway.md).
 

@@ -1,5 +1,7 @@
 # Guion de demo: Unity Gateway gobierna agentes en Databricks y Foundry
 
+**Guion completo actualizado el 30/11/2026:** [paso a paso de todas las demos](Paso_a_paso_todas_las_demos.md). Añade consumo, presupuesto, límites y Codex, con comandos y nombres de controles del portal. Este documento conserva el recorrido breve de los agentes y su gobierno.
+
 Recorrido de **20–25 minutos**, preparado para el **1/12/2026**. El mensaje principal es: **el portal consume operaciones de agentes mediante Unity Gateway, aunque sus runtimes estén en plataformas diferentes**. Revenue se ejecuta en Databricks Apps; Atención, en Microsoft Foundry, se expone mediante un adaptador MCP externo. El LLM es una dependencia del recorrido; su ubicación no define la demostración.
 
 Los hoteles y las reservas son ficticios. Las llamadas ejecutan SQL e inferencia reales y generan consumo. Revenue no cambia precios; Atención redacta borradores y no modifica reservas. No presentar capturas antiguas como respuestas de una nueva ejecución.
@@ -106,7 +108,7 @@ El objetivo es observar una solicitud admitida antes del cambio, rechazada por G
 Desde la raíz del repositorio, con `.venv` y la sesión administrativa existente:
 
 ```powershell
-Set-Location -LiteralPath 'C:\repos-garage\databricks-unity-gateway-demo'
+Set-Location -LiteralPath 'C:\repos-altiadata\materiales-sesiones\databricks-unity-gateway-demo'
 .\.venv\Scripts\python.exe tools/test_gateway_access_remote.py
 ```
 

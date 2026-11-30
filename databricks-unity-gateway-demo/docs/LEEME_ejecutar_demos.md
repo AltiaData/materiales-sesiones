@@ -1,12 +1,12 @@
 # Ejecutar las demos de Revenue y Atención
-**Estado 27/11/2026:** datos y servicios desplegados; agentes en Foundry y MCP en Container Apps. Para presentar la demo publicada, usar el [guion con comandos Azure/Foundry](Guion_demos_Azure_Foundry.md). Este documento conserva el procedimiento de preparación y ejecución de los clientes locales; los [resultados verificados](Despliegue_Azure_verificado.md) describen el despliegue vigente.
+**Revisado el 30/11/2026:** datos y servicios desplegados; Revenue en Databricks Apps y Atención en Foundry mediante un adaptador MCP. Para presentar, usar el [paso a paso de todas las demos](Paso_a_paso_todas_las_demos.md). Este documento conserva el procedimiento de preparación y ejecución de los clientes locales; los [resultados verificados](Despliegue_Azure_verificado.md) describen el despliegue vigente.
 
 Los notebooks están en [notebooks](../notebooks); los clientes externos y el servidor MCP están en [demo_unity_gateway](../demo_unity_gateway). El escenario utiliza hoteles y reservas ficticios. **Las llamadas reales requieren un workspace configurado; los archivos versionados no incorporan credenciales.**
 
 **Directorio de trabajo:** todos los comandos PowerShell de este documento se ejecutan desde la raíz de `databricks-unity-gateway-demo`, no desde `docs` ni desde `demo_unity_gateway`. En la instalación local trasladada:
 
 ~~~powershell
-Set-Location -LiteralPath 'C:\repos-garage\databricks-unity-gateway-demo'
+Set-Location -LiteralPath 'C:\repos-altiadata\materiales-sesiones\databricks-unity-gateway-demo'
 ~~~
 
 Si se clona en otra ubicación, sustituir únicamente esa ruta. Las evidencias nuevas se guardan en `runs/`, fuera del contenido versionado.
@@ -154,4 +154,4 @@ Desde la raíz del repositorio:
 
 Las pruebas usan respuestas controladas y datos sintéticos. Verifican generación, contratos, errores y lógica de los clientes. Para completar la aceptación real: ejecutar 00 si procede, 01 y 02 en Databricks; probar Revenue, MCP y Atención con las tres identidades; revisar uso, límites y registros.
 
-**Estado de entrega:** validación local realizada; notebooks Spark y llamadas contra el workspace pendientes. No se han creado servicios, asignado permisos ni desplegado el servidor en un alojamiento externo.
+**Estado de entrega actualizado:** los datos, servicios y agentes están desplegados y existen ensayos remotos fechados. Consultar el [informe de despliegue](Despliegue_Azure_verificado.md) y el [estado operativo más reciente](Ejecucion_real_Codex.md); los modos offline de este documento no acreditan por sí solos el funcionamiento remoto.

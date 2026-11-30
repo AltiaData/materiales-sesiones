@@ -2,9 +2,13 @@
 
 Esta demo forma parte del repositorio único [materiales-sesiones](../README.md). Ejecuta los comandos de esta guía desde `databricks-unity-gateway-demo/`; la configuración Git se gestiona desde la raíz común.
 
+**Guía del presentador:** [paso a paso de todas las demos](docs/Paso_a_paso_todas_las_demos.md), con comandos PowerShell, clics del portal, resultados de referencia, evidencias, recuperación y cierre. Incluye consumo/presupuesto y el estado real de Codex.
+
 **Carga de consumo y presupuesto:** [generador con reserva de coste, comparativa de modelos y guion de Smart Routing](docs/Carga_controlada_Unity_Gateway.md). Empieza con `python tools/generate_gateway_load.py plan`; solo `run` genera inferencias.
 
 **Smart Routing con Codex:** [demo de Codex + Omnigent](docs/Smart_Routing_Codex.md), con dos ejercicios de hotelería, comparación con modelo fijo y recogida de evidencias. `python tools/prepare_codex_routing_demo.py prepare` crea las cuatro carpetas de ensayo sin inferencias. El guion distingue el presupuesto del agente de las reservas del generador de carga.
+
+**Ensayo real del 29/11/2026:** [entorno instalado, consumo y estado de Codex](docs/Ejecucion_real_Codex.md). Managed Configuration y Smart Routing de la cuenta activados. Qwen3.5 seleccionado para Codex y validado con una petición Responses que acepta `parallel_tool_calls`; el ejercicio completo del agente y la decisión automática del router siguen pendientes de validación.
 
 Repositorio técnico de la demostración de **ALTIA para Mallorca Business Meeting**, preparada para la sesión con Databricks del 1 de diciembre de 2026. Incluye un portal web, Revenue en Databricks Apps, Atención en Microsoft Foundry y un MCP externo de lectura, con datos sintéticos reproducibles.
 

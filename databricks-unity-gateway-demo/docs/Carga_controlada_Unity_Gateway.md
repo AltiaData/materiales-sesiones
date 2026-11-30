@@ -1,5 +1,7 @@
 # Carga real con reserva de coste y comparativa de modelos
 
+Para presentar la demo completa, utiliza el [paso a paso con comandos y pantallas](Paso_a_paso_todas_las_demos.md). El último ledger observado conserva 3,3011846452 USD reservados: antes de ejecutar los ejemplos grandes de esta guía, comprueba el margen acumulado. El guion del presentador propone una tanda de cuatro pares con reserva máxima de 0,20 USD.
+
 `tools/generate_gateway_load.py` genera actividad real de inferencia en Unity Gateway para mostrar peticiones, tokens, latencia y consumo frente al presupuesto. Por defecto solo muestra el plan, sin red ni gasto de inferencia. El modo `run` es el que envía peticiones.
 
 La comparación utiliza las mismas tareas sintéticas de hotelería en dos estrategias:
@@ -87,7 +89,7 @@ La [demo de Smart Routing con Codex](Smart_Routing_Codex.md) añade el recorrido
 
 La documentación vigente indica que Smart Routing para `ug codex` está pausado; el recorrido de Omnigent es distinto. [Selección de modelos y Smart Routing](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/coding-agent-model-selection).
 
-Ese recorrido nativo tiene su propio consumo y **no está cubierto por el registro de 4 USD de este script**. El preparador no arranca sesiones automáticamente. El guion explica cómo comprobar el presupuesto específico antes del ensayo y por qué no se puede prometer un máximo absoluto de factura para un agente autónomo.
+El preparador no arranca sesiones automáticamente. Las sesiones abiertas manualmente en Omnigent **no están interceptadas por el ledger del generador**. El ejecutor protegido `run_prepared_codex_session.py` exige una reserva previa en el mismo ledger, pero este registro tampoco intercepta cada llamada interna del agente. Los ensayos protegidos realizados conservaron sus reservas dentro de la campaña. El guion explica las políticas de sesión y por qué no se puede prometer un máximo absoluto de factura para un agente autónomo.
 
 ## Tarifas y validación
 

@@ -5,6 +5,9 @@ on:
       - 'databricks-unity-gateway-demo/tools/generate_gateway_load.py'
       - 'databricks-unity-gateway-demo/tools/tests/test_generate_gateway_load.py'
       - 'databricks-unity-gateway-demo/tools/prepare_codex_routing_demo.py'
+      - 'databricks-unity-gateway-demo/tools/*codex*routing*'
+      - 'databricks-unity-gateway-demo/tools/run_prepared_codex_session.py'
+      - 'databricks-unity-gateway-demo/tools/tests/test_run_prepared_codex_session.py'
       - 'databricks-unity-gateway-demo/tools/tests/test_prepare_codex_routing_demo.py'
       - 'databricks-unity-gateway-demo/demo_unity_gateway/smart_routing_codex/**'
       - 'databricks-unity-gateway-demo/docs/Smart_Routing_Codex.md'
@@ -14,6 +17,9 @@ on:
       - 'databricks-unity-gateway-demo/tools/generate_gateway_load.py'
       - 'databricks-unity-gateway-demo/tools/tests/test_generate_gateway_load.py'
       - 'databricks-unity-gateway-demo/tools/prepare_codex_routing_demo.py'
+      - 'databricks-unity-gateway-demo/tools/*codex*routing*'
+      - 'databricks-unity-gateway-demo/tools/run_prepared_codex_session.py'
+      - 'databricks-unity-gateway-demo/tools/tests/test_run_prepared_codex_session.py'
       - 'databricks-unity-gateway-demo/tools/tests/test_prepare_codex_routing_demo.py'
       - 'databricks-unity-gateway-demo/demo_unity_gateway/smart_routing_codex/**'
       - 'databricks-unity-gateway-demo/docs/Smart_Routing_Codex.md'
@@ -32,3 +38,4 @@ jobs:
       - run: python databricks-unity-gateway-demo/tools/generate_gateway_load.py plan
       - run: python -m unittest discover -s databricks-unity-gateway-demo/tools/tests -p test_prepare_codex_routing_demo.py -v
       - run: python databricks-unity-gateway-demo/tools/prepare_codex_routing_demo.py plan
+      - run: python -m unittest discover -s databricks-unity-gateway-demo/tools/tests -p test_run_prepared_codex_session.py -v
