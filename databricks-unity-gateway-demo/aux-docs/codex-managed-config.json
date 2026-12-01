@@ -1,0 +1,25 @@
+{
+  "default_agent": "CODING_AGENT_CODEX",
+  "enabled_agents": [
+    {
+      "agent": "CODING_AGENT_CODEX",
+      "config": {
+        "models": {
+          "model_services": [
+            "system.ai.qwen35-122b-a10b",
+            "system.ai.gemma-3-12b"
+          ]
+        },
+        "smart_routing": {
+          "enabled": false
+        },
+        "default_models": {
+          "default_model": "system.ai.qwen35-122b-a10b"
+        },
+        "tracing": {
+          "enabled": false
+        }
+      }
+    }
+  ]
+}
