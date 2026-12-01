@@ -1,6 +1,6 @@
 # Carga real con reserva de coste y comparativa de modelos
 
-Para presentar la demo completa, utiliza el [paso a paso con comandos y pantallas](Paso_a_paso_todas_las_demos.md). El último ledger observado conserva 3,3011846452 USD reservados: antes de ejecutar los ejemplos grandes de esta guía, comprueba el margen acumulado. El guion del presentador propone una tanda de cuatro pares con reserva máxima de 0,20 USD.
+Para presentar la demo completa, utiliza el [paso a paso con comandos y pantallas](Paso_a_paso_todas_las_demos.md). El ledger observado el 1/12 conserva 4,0660238352 USD reservados, con 0,0339761648 USD hasta el tope preventivo de 4,10 USD. Los ejemplos de tandas grandes ya no caben: presenta las evidencias existentes y comprueba el ledger antes de cualquier envío.
 
 `tools/generate_gateway_load.py` genera actividad real de inferencia en Unity Gateway para mostrar peticiones, tokens, latencia y consumo frente al presupuesto. Por defecto solo muestra el plan, sin red ni gasto de inferencia. El modo `run` es el que envía peticiones.
 
@@ -30,8 +30,8 @@ La API no devolvió acciones en los dos umbrales por usuario. El 0,0 % **no demu
 
 El límite mensual de 50 USD no protege una prueba de 5 USD. El script impone un límite adicional de **reserva conservadora**, con estas reglas:
 
-- Límite por ejecución: 2 USD por defecto; nunca admite más de 4 USD.
-- Límite acumulado: 4 USD entre ejecuciones, persistido en `.local/gateway-load/ledger.json`. No se reinicia al volver a ejecutar el comando.
+- Límite por ejecución: 2 USD por defecto; nunca admite más de 4,10 USD.
+- Límite acumulado: 4,10 USD (0,90 USD de margen bajo los 5 USD solicitados) entre ejecuciones, persistido en `.local/gateway-load/ledger.json`. No se reinicia al volver a ejecutar el comando.
 - El plan por defecto pide 60 pares, 120 llamadas, con una reserva aproximada de **1,518 USD** y un máximo de 384 tokens de salida por llamada.
 - Reserva antes de enviar: dos veces el coste acotado del modelo, usando un techo de 0,10 USD/DBU, más **0,01 USD por llamada de margen para Gateway**. Ese margen no es una tarifa oficial ni consumo observado.
 - La entrada está limitada a los prompts ASCII incorporados y se reserva por bytes más 1.024 tokens de margen de formato. No admite prompts arbitrarios, herramientas, conversación acumulada ni agentes autónomos.
@@ -62,7 +62,7 @@ az login --tenant 6d20de0d-7ad9-4987-a70d-4f3e06b8194a
 
 En este equipo, los identificadores consultados se guardan en `.local/gateway-load/settings.json`, excluido de Git. En otra instalación, el primer `inspect` necesita `--account-id <ID_CUENTA>` y `--budget-id <ID_PRESUPUESTO>`. Los parámetros de tenant son configurables con `--tenant-id`; el host, workspace, warehouse y modelos están deliberadamente fijados a esta demo y no son un lanzador genérico de carga.
 
-Para un ensayo mínimo, usa `run --pairs 2 --max-usd 0.10`. Esas reservas también cuentan contra los 4 USD acumulados. Si necesitas más actividad, revisa primero `plan --pairs 100 --max-usd 3` y ejecuta esos mismos argumentos con `run`, siempre que quede reserva acumulada suficiente. No ejecutes primero una tanda grande y luego otra esperando que el límite se reinicie.
+Para un ensayo mínimo, usa `run --pairs 2 --max-usd 0.10`. Esas reservas también cuentan contra los 4,10 USD acumulados. Si necesitas más actividad, revisa primero `plan --pairs 100 --max-usd 3` y ejecuta esos mismos argumentos con `run`, siempre que quede reserva acumulada suficiente. No ejecutes primero una tanda grande y luego otra esperando que el límite se reinicie.
 
 `inspect` consulta la tarifa en `system.billing.list_prices` mediante el warehouse existente **solo si ya está encendido**. No arranca compute. Esa consulta y el dashboard tienen su propio coste SQL, separado del coste de inferencia y Gateway. El snapshot caduca tras 24 horas; las tasas DBU de los modelos requieren nueva revisión transcurridos 30 días desde el 29/11/2026.
 

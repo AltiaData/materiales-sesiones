@@ -119,11 +119,11 @@ class LoadControlsTests(unittest.TestCase):
     def test_ledger_survives_restart_and_cannot_cross_campaign_limit(self):
         with TemporaryDirectory() as directory:
             state = Path(directory)
-            demo.Ledger(state, 'account').reserve(Decimal('3.99'), 'r1')
+            demo.Ledger(state, 'account').reserve(Decimal('4.09'), 'r1')
             ledger = demo.Ledger(state, 'account')
             with self.assertRaises(demo.StopLoad):
                 ledger.reserve(Decimal('.02'), 'r2')
-            self.assertEqual(demo.Ledger(state, 'account').total, Decimal('3.99'))
+            self.assertEqual(demo.Ledger(state, 'account').total, Decimal('4.09'))
 
     def test_lock_prevents_concurrent_runs(self):
         with TemporaryDirectory() as directory:

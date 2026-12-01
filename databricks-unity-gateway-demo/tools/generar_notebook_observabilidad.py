@@ -20,16 +20,22 @@ Pendiente de ejecución en el workspace. No contiene resultados observados. Las 
 
 Fuentes: [uso](https://docs.databricks.com/aws/en/ai-gateway/usage-tracking), [costes](https://docs.databricks.com/aws/en/ai-gateway/cost-observability).
 """),
-md("## 1. Configurar workspace e intervalo UTC"),
-py('''dbutils.widgets.text("workspace_id", "", "Workspace ID")
+md("## 1. Configurar workspace e intervalo UTC\nEl workspace de esta demo es wsmvp (`7405608238709314`). Se utiliza por defecto y también si quedó guardado un widget vacío de la versión anterior. Para otro workspace, indicar su ID numérico. Ejecutar esta celda antes de las consultas."),
+py('''DEMO_WORKSPACE_ID = "7405608238709314"
+dbutils.widgets.text("workspace_id", DEMO_WORKSPACE_ID, "Workspace ID")
 dbutils.widgets.text("start_utc", "2026-11-23T00:00:00Z", "Inicio UTC")
 dbutils.widgets.text("end_utc", "2026-12-02T00:00:00Z", "Fin UTC exclusivo para uso")
 dbutils.widgets.text("run_id", "", "run_id opcional (solo detalle modelo)")
 from datetime import datetime
 import re
 workspace_id = dbutils.widgets.get("workspace_id").strip()
+if not workspace_id:
+    # Databricks puede conservar el valor vacío del widget de una ejecución anterior.
+    workspace_id = DEMO_WORKSPACE_ID
+    dbutils.widgets.remove("workspace_id")
+    dbutils.widgets.text("workspace_id", workspace_id, "Workspace ID")
 if not re.fullmatch(r"[0-9]+", workspace_id):
-    raise ValueError("Indicar el workspace ID numérico real antes de ejecutar.")
+    raise ValueError("Workspace ID debe ser numérico. Para wsmvp usar " + DEMO_WORKSPACE_ID)
 start_utc = dbutils.widgets.get("start_utc").strip()
 end_utc = dbutils.widgets.get("end_utc").strip()
 start = datetime.fromisoformat(start_utc.replace("Z", "+00:00"))
@@ -41,6 +47,7 @@ if (end - start).days > 31:
 params = {"workspace_id": workspace_id, "start_utc": start_utc, "end_utc": end_utc}
 run_id = dbutils.widgets.get("run_id").strip()
 spark.sql("SET TIME ZONE 'UTC'")
+print("Workspace ID:", workspace_id)
 print("Intervalo:", start_utc, "a", end_utc)
 '''),
 md("## 2. Revisar el esquema disponible"),

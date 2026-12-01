@@ -1,8 +1,8 @@
 # Demo: Codex con Smart Routing y consumo en Unity Gateway
 
-Esta referencia prepara la comparación de **Codex como agente** con modelo fijo y con **Smart Routing en Omnigent como selector de modelo**. El recorrido automático sigue pendiente de validación. Para presentar lo que está comprobado, sigue el [guion único](Paso_a_paso_todas_las_demos.md#9-demo-7-codex-con-qwen-y-preparación-de-smart-routing). Los dos ejercicios sintéticos de hotelería se preparan offline, sin instalar herramientas, modificar presupuestos ni hacer inferencias.
+La demo fija **Codex CLI + Gemma + Unity Gateway** está validada: una respuesta completa y diez comprobaciones correctas. **Smart Routing manteniendo Codex** tiene ejercicios y validación automatizada, pero el backend del workspace rechaza sus candidatos. Sigue el [guion único](Paso_a_paso_todas_las_demos.md#9-demo-7-codex-real-y-smart-routing-preparado) para presentar los dos recorridos.
 
-**Ensayo real actualizado el 29/11/2026:** Managed Configuration y Smart Routing de la cuenta activados, autenticación nativa corregida y **Qwen3.5 122B A10B seleccionado como modelo fijo de Codex**. Una petición real aceptó `parallel_tool_calls=true` y una herramienta de tipo función, con respuesta `OK`. El selector sigue vacío; el ejercicio completo con Qwen y una decisión real de Smart Routing aún no están validados. Véase el [resultado y los comandos de operación](Ejecucion_real_Codex.md).
+**Comprobación real del 1/12/2026:** `routes:validate` devuelve `is_supported=false` e `insufficient_eligible_options`. Qwen, Gemma y GPT OSS 20B/120B tienen `model_not_supported` para `codex`; las opciones anunciadas usan `claude_code`. Las previews activadas no resuelven esta incompatibilidad. El ejecutor ahora comprueba directamente la elegibilidad del router. Véase [evidencia y configuración actual](Ejecucion_real_Codex.md).
 
 **Compatibilidad revisada el 29/11/2026:** Smart Routing para `ug codex` está pausado. La documentación de Databricks mantiene el recorrido de Omnigent con Codex: elegir **Codex** como harness y **Smart Routing** en su selector de modelo. No selecciones Smart Routing como harness, porque eso permite cambiar también de agente. [Selección de modelos y Smart Routing](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/coding-agent-model-selection), [cambio del 5 de noviembre](https://learn.microsoft.com/en-us/azure/databricks/release-notes/unity-gateway/).
 
@@ -30,6 +30,26 @@ runs/codex_routing_<id>/
 ```
 
 Cada ejercicio contiene `hotel.py`, `checks.py`, `PROMPT.txt` y `AGENTS.md`. Las dos variantes de cada tarea parten de los mismos archivos y prompt. Las carpetas nuevas evitan reutilizar soluciones; **no son sandboxes**. No se crea ningún `.git` ni subrepositorio. Las evidencias quedan fuera de Git mediante la exclusión existente de `runs/`.
+
+Para usar una carpeta preparada desde el host WSL, convierte la ruta sin pasar las barras de Windows por el shell Linux. Si ya tienes `$DemoExercise`, conserva su valor:
+
+```powershell
+if (-not (Test-Path -LiteralPath $DemoExercise -PathType Container)) {
+    throw 'No existe la carpeta del ejercicio'
+}
+$DemoPathForWsl = $DemoExercise.Replace('\', '/')
+$DemoConvertedPath = & wsl -d Ubuntu --exec wslpath -u $DemoPathForWsl
+if ($LASTEXITCODE -ne 0 -or -not $DemoConvertedPath) {
+    throw 'No se pudo convertir la ruta a WSL'
+}
+$DemoLinuxPath = ([string]$DemoConvertedPath).Trim()
+& wsl -d Ubuntu --exec test -d $DemoLinuxPath
+if ($LASTEXITCODE -ne 0) { throw 'WSL no encuentra la carpeta' }
+$DemoLinuxPath
+Get-Content -LiteralPath (Join-Path $DemoExercise 'PROMPT.txt') -Encoding UTF8
+```
+
+Copia `$DemoLinuxPath` en la carpeta de trabajo de Omnigent. `-Encoding UTF8` evita los acentos incorrectos al leer el prompt desde Windows PowerShell. Esta comprobación no envía inferencias.
 
 Los ejercicios están incompletos deliberadamente: sus pruebas deben fallar antes de que Codex los resuelva. No interpretes esos fallos iniciales como una avería de la demo.
 
@@ -83,7 +103,9 @@ No uses `ug codex --enable-smart-routing` para esta demo. Si la instalación no 
 
 ## El límite de 5 USD requiere separar preparación y ejecución
 
-**Los tres comandos del preparador hacen cero llamadas de inferencia.** El ejecutor separado `run_prepared_codex_session.py` exige una sesión previamente preparada, reserva persistida de 1 USD y políticas de servidor de 0,25 USD y seis llamadas a herramientas. Para Smart consulta el catálogo de Codex; para modelo fijo verifica su publicación y la configuración de la sesión. Se niega a repetir un envío ya intentado. El registro de reservas no intercepta las llamadas internas de Codex/Omnigent; las políticas pueden actuar en límites de turno y no certifican una factura máxima.
+**Los tres comandos del preparador hacen cero llamadas de inferencia.** El ejecutor separado `run_prepared_codex_session.py` exige una sesión previamente preparada, reserva persistida de 1 USD y políticas de servidor de 0,25 USD y seis llamadas a herramientas. Para Smart comprueba Omnigent y `routes:validate` con candidatos Codex; para modelo fijo verifica su publicación y la configuración de la sesión. Se niega a repetir un envío ya intentado. El registro de reservas no intercepta las llamadas internas de Codex/Omnigent; las políticas pueden actuar en límites de turno y no certifican una factura máxima.
+
+La campaña conserva 4,0660238352 USD reservados, con tope preventivo de 4,10 USD. No cabe la reserva de 1 USD de este ejecutor nativo. La demo fija nueva utiliza un transporte independiente de una sola petición; ese transporte no controla un agente autónomo de Omnigent.
 
 El presupuesto consultado en esta cuenta, `presupuesto-hospitality`, tiene un umbral compartido de **50 USD/mes**, con email y bloqueo. No impone el límite de 5 USD solicitado para la prueba. Los detalles y las reservas del generador están en [Carga controlada](Carga_controlada_Unity_Gateway.md).
 

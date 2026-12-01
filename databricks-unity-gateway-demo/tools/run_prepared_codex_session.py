@@ -12,7 +12,7 @@ from generate_gateway_load import Api, TENANT, HOST, ROOT, save_json, now, money
 
 
 def preflight(api, *, strategy='smart', model=None):
-    """Require discovery for routing, or an explicitly published fixed model.
+    """Require native route eligibility, or an explicitly published fixed model.
 
     A model can serve Responses even when the native picker is empty. Fixed
     runs must name an admin-published model; never fall back to Codex defaults.
@@ -31,15 +31,15 @@ def preflight(api, *, strategy='smart', model=None):
         return
     if strategy != 'smart':
         raise ValueError('Unknown strategy')
-    response = api.http.get(HOST + '/ai-gateway/codex/v1/models', headers=api.headers())
-    response.raise_for_status()
-    if not response.json().get('models'):
-        raise ValueError('Gateway exposes no Codex models; no prompt sent')
     response = api.http.get(HOST + '/api/2.0/omnigent/v1/info', headers=api.headers())
     response.raise_for_status()
     info = response.json()
     if not info.get('smart_routing_enabled') or not any(info.get('smart_routing_sources', {}).values()):
         raise ValueError('Smart Routing unavailable; no prompt sent')
+    from demo_codex_gateway import validate_routes
+    result = validate_routes(api)
+    if result.get('is_supported') is not True:
+        raise ValueError('Native router has no eligible Codex routes; no prompt sent')
 
 
 def main():

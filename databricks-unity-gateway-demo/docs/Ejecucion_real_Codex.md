@@ -1,28 +1,36 @@
-# Codex tiene Qwen seleccionado; el recorrido completo sigue pendiente
+# Codex funciona con Gemma; Smart Routing sigue bloqueado
 
-**Referencia del guion, revisada el 30/11/2026.** El último ensayo confirmó una petición Responses mínima con `system.ai.qwen35-122b-a10b`: HTTP 200, respuesta `OK`, 279 tokens de entrada y 45 de salida. Aceptó una definición de herramienta y `parallel_tool_calls=true`. Esto no acredita el ejercicio completo de Codex ni una decisión automática de Smart Routing.
+**Ensayo del 1/12/2026, 00:02 CET.** Codex CLI ejecutó una petición real con `system.ai.gemma-3-12b`: HTTP 200, salida completa y diez comprobaciones correctas de la función de ocupación. Es una generación de código de un turno, sin herramientas ni subagentes. Smart Routing nativo no se ejecutó: el backend rechaza los candidatos disponibles para Codex.
+
+- Ejecutor: `tools/demo_codex_gateway.py fixed`, con perfil aislado y transporte local autenticado de una petición.
+- Evidencia: `runs/demo_codex_fixed_4da1e3b9c450/{summary.json,answer.txt,codex-events.jsonl,response.sse}`.
+- Sesión real: `01a22eb1-a2db-76b1-a9a2-e6ab839a3cc1`.
+- Tokens: 459 de entrada y 146 de salida. Modelo estimado: 0,00017022726 USD, sin recargos de Gateway ni SQL.
+- Reserva de esa petición: 0,0131618568 USD. No es gasto facturado.
+
+El transporte integra el rol `developer` en instrucciones de sistema, combina mensajes consecutivos del mismo rol y omite parámetros de herramientas incompatibles con Gemma. Conserva las cabeceras reales de Codex. **Falta verificar su ingestión y clasificación en Coding Agents**; el SQL Warehouse estaba detenido y no se arrancó para comprobarla.
 
 ## Configuración que se puede mostrar
 
-- Modelo fijo publicado: `system.ai.qwen35-122b-a10b`; [configuración conservada](../deployment/codex-managed-config.json).
+- Modelos publicados: Qwen y `system.ai.gemma-3-12b`; [configuración conservada](../deployment/codex-managed-config.json). El ejecutor selecciona Gemma explícitamente; el valor predeterminado compartido sigue siendo Qwen.
 - Recurso administrado: `coding-agent-configs/4b50d874-2e43-43fc-97f4-772badfb1c68`.
 - Managed Configuration del workspace y Smart Routing de la cuenta se habilitaron en el ensayo del 29/11. El perfil administrado conserva el modelo fijo y no activa selección automática.
-- El último selector `/ai-gateway/codex/v1/models` consultado devolvió `models=[]`. No hay una prueba posterior que confirme una elección del router.
-- Codex utiliza Omnigent y un host WSL local; no es un tercer agente Foundry ni una segunda Databricks App.
+- El selector consultado devolvió `models=[]`. La validación directa posterior del router devuelve `is_supported=false`, `insufficient_eligible_options` y `model_not_supported` para los candidatos Codex. Evidencia: `runs/demo_codex_smart_e6fb51837563/route-validation.json`.
+- La demo fija usa Codex CLI nativo. Omnigent y el host WSL se conservan para el recorrido futuro de Smart Routing; no son otro agente Foundry ni una Databricks App.
 
-El ensayo anterior con GPT OSS falló por `parallel_tool_calls`; Qwen sustituyó esa selección. No uses las capturas antiguas de GPT OSS como configuración actual. Las evidencias locales siguen disponibles en `runs/codex_model_selection/` y `runs/codex_managed_retest/`.
+Qwen respondió a peticiones reales, pero los ejercicios completos agotaron su salida en razonamiento. Gemma necesitó omitir `parallel_tool_calls` y adaptar la alternancia de roles. El último ensayo incorpora ambas correcciones. Todos los intentos fallidos mantienen su reserva. El backend de Smart Routing anuncia opciones para `claude_code`; no se ha cambiado Codex por Claude Code. Falta disponibilidad de rutas compatibles con Codex en este workspace, además de la reserva para ejecutarlo.
 
 ## El presupuesto limita el siguiente ensayo
 
-El ledger de la campaña conserva **3,3011846452 USD reservados** en el último estado documentado. Son reservas preventivas, no gasto facturado. No se han enviado inferencias para ordenar la documentación ni para inventariar recursos.
+El ledger conserva **4,0660238352 USD reservados**, con tope preventivo de **4,10 USD** y 0,90 USD de margen bajo los 5 USD solicitados. Son reservas preventivas, no gasto facturado. No se ha reiniciado el registro. La validación de Smart Routing no envía inferencias ni lanza automáticamente un agente, incluso si una validación futura pasa.
 
 El límite global de la campaña es 5 USD de consumo de modelos contemplado por sus controles; no cubre cómputo de Apps, SQL Warehouse ni auxiliares Azure. Antes de otra ejecución real, vuelve a comprobar presupuesto, tarifas y reservas. No borres ni reinicies el ledger para recuperar margen.
 
-Usa el [guion principal](Paso_a_paso_todas_las_demos.md#9-demo-7-codex-con-qwen-y-preparación-de-smart-routing) para mostrar el modelo fijo, los ejercicios preparados y las limitaciones. La [referencia de Smart Routing](Smart_Routing_Codex.md) detalla los criterios de éxito y los controles de ejecución.
+Usa el [guion principal](Paso_a_paso_todas_las_demos.md#9-demo-7-codex-real-y-smart-routing-preparado) para ejecutar o reproducir la evidencia sin consumo y mostrar el material preparado para Smart Routing. La [referencia de Smart Routing](Smart_Routing_Codex.md) detalla sus requisitos. El ejecutor nativo anterior exige una reserva de 1 USD y no cabe en la campaña restante.
 
 ## Operación del host local
 
-Ejecutar desde `databricks-unity-gateway-demo/`:
+La demo fija nueva no necesita el host WSL. Para el recorrido opcional de Omnigent, ejecutar desde `databricks-unity-gateway-demo/`:
 
 ```powershell
 $CodexPython = Join-Path (Get-Location) '.local\codex-routing\venv\Scripts\python.exe'

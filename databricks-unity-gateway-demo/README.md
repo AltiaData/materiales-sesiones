@@ -9,7 +9,7 @@ Para saber qué está desplegado y qué retirar, consulta el [inventario y plan 
 | Revenue | Databricks App `mcp-mallorca-revenue`, workspace `wsmvp` | Unity Gateway → `mallorca_hospitality.ai.revenue_agent_mcp` |
 | Atención | Foundry `cog-47pfytwexb54e/mallorca-demo`, agente `atencion`, última versión 3 | Unity Gateway → `mallorca_hospitality.ai.atencion_agent_mcp` → adaptador MCP |
 
-El agente `revenue` que aún existe en Foundry es el despliegue antiguo; no forma parte del portal actual. Codex se ejecuta mediante Omnigent y un host WSL local. Tiene Qwen seleccionado en la configuración del último ensayo, pero **el ejercicio completo y el enrutamiento automático siguen sin validar**: no se presentan como una demo de ahorro ya probada.
+El agente `revenue` que aún existe en Foundry es el despliegue antiguo; no forma parte del portal actual. **Codex CLI con Gemma a través de Unity Gateway está validado**, con diez comprobaciones correctas. **Smart Routing en Omnigent está preparado pero bloqueado**: el router del workspace rechaza los candidatos para Codex. Consulta ambos recorridos en el bloque 7 del guion; no existe todavía una comparación real de ahorro de Smart Routing.
 
 ## Presenta las demos con este recorrido
 
