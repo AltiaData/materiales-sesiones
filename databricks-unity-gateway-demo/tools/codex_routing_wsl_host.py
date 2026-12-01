@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import sys
 
+from codex_inference_binding import bind_codex, DEFAULT_MODEL
+
 HOST = 'https://adb-7405608238709314.14.azuredatabricks.net'
 runtime = Path.home() / '.local/share/altia-codex-routing'
 payload = json.load(sys.stdin)
@@ -32,10 +34,18 @@ for directory in ('config', 'state', 'codex-home', 'workspaces'):
     (runtime / directory).mkdir(parents=True, exist_ok=True)
 if mode == 'start':
     (runtime / 'databrickscfg').write_text(f'[demo]\nhost = {HOST}\nauth_type = pat\n')
-    (runtime / 'config/config.yaml').write_text(json.dumps({
-        'providers': {'demo': {'kind': 'databricks', 'profile': 'demo', 'default': 'openai'}},
-        'server': HOST,
-    }, indent=2))
+    import yaml
+    config_path = runtime / 'config/config.yaml'
+    existing = yaml.safe_load(config_path.read_text()) if config_path.exists() else {}
+    config = existing or {}
+    if config_path.exists():
+        backup = config_path.with_name('config.before-uc-binding.yaml')
+        if not backup.exists():
+            shutil.copyfile(config_path, backup)
+    config.setdefault('providers', {})['demo'] = {
+        'kind': 'databricks', 'profile': 'demo', 'default': 'openai'}
+    config['server'] = HOST
+    config_path.write_text(json.dumps(bind_codex(config), indent=2))
     source = Path(__file__).resolve().parents[1] / 'demo_unity_gateway/smart_routing_codex'
     for name in ('occupancy', 'allocation'):
         destination = runtime / 'workspaces' / name
@@ -53,15 +63,27 @@ if mode == 'check':
     from omnigent.gateway_inference import gateway_inference_map
     from omnigent.harnesses.codex_native.app_server import native_codex_launch_base_url, resolve_native_codex_launch
     from omnigent.inner.codex_executor import _clean_codex_env, _databricks_codex_auth_command
+    from omnigent.inference_config import resolve_bound_model, ModelNotAllowedError
+    from omnigent.onboarding.provider_config import load_config
     # Exercise the actual native child environment and auth command without
     # printing its output. SDK authentication alone misses this failure mode.
     auth = subprocess.run(['sh', '-c', _databricks_codex_auth_command(HOST, 'demo')],
                           env=_clean_codex_env(), capture_output=True, text=True, timeout=25)
     auth_ok = auth.returncode == 0 and auth.stdout.strip() == token
+    config = load_config()
+    try:
+        resolve_bound_model(config, 'codex-native', 'gpt-6.1-terra')
+        stale_blocked = False
+    except ModelNotAllowedError:
+        stale_blocked = True
+    launch = resolve_native_codex_launch(model=None)
     print(json.dumps({'gateway_inference': gateway_inference_map(),
-                      'codex_base_url': native_codex_launch_base_url(resolve_native_codex_launch(model=None)),
-                      'native_auth_valid': auth_ok}))
-    raise SystemExit(0 if auth_ok else 2)
+                      'codex_base_url': native_codex_launch_base_url(launch),
+                      'resolved_default_model': launch.model,
+                      'retired_model_blocked': stale_blocked,
+                      'native_auth_valid': auth_ok,
+                      'native_inference_tested': False}))
+    raise SystemExit(0 if auth_ok and stale_blocked and launch.model == DEFAULT_MODEL else 2)
 result = subprocess.run([str(runtime / 'venv/bin/omni'), *commands[mode]],
                         env=env, cwd=runtime, capture_output=True, text=True, timeout=55)
 print((result.stdout + result.stderr).replace(token, '[REDACTED]'))

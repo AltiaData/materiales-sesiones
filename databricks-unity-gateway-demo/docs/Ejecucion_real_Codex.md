@@ -1,5 +1,11 @@
 # Codex funciona con Gemma; Smart Routing sigue bloqueado
 
+**Corrección del host aplicada el 1/12/2026, 06:51 CET:** el proveedor `demo` queda vinculado explícitamente al harness `codex-native`, con predeterminado `system.ai.qwen35-122b-a10b` y lista permitida limitada a ese identificador UC. Se reinició el host aislado. `codex_routing_wsl.py check` confirma `native_auth_valid=true`, `resolved_default_model=system.ai.qwen35-122b-a10b` y `retired_model_blocked=true`. La configuración anterior queda respaldada en `~/.local/share/altia-codex-routing/config/config.before-uc-binding.yaml` dentro de WSL. El arranque conserva esta corrección mediante `tools/codex_inference_binding.py`.
+
+Esta comprobación **corrige la elección del identificador antiguo, pero no certifica una ejecución nativa de Qwen**. La demo funcional de Gemma descrita abajo sigue usando su adaptador independiente. No se hicieron inferencias nuevas para aplicar o comprobar la corrección.
+
+**Smart Routing no quedó resuelto:** después del reinicio, la API específica del host sigue devolviendo `smart_routing=null` y el router de Unity Gateway no anuncia rutas para `codex`. El selector del host continúa devolviendo entradas GPT del catálogo interno de Codex; la nueva lista permitida rechaza esos identificadores aunque aparezcan en la interfaz. Evidencia: `.local/codex-routing/correction-verification.json`. Falta corregir el catálogo y la selección en el backend gestionado, o disponer de servicios UC que anuncien compatibilidad nativa con Codex y sean aceptados por su router. No cambiar `supported_api_types` manualmente ni introducir alias para aparentar esa compatibilidad. La configuración de enrutamiento del servidor no está expuesta por las API de administración consultadas.
+
 **Ensayo del 1/12/2026, 00:02 CET.** Codex CLI ejecutó una petición real con `system.ai.gemma-3-12b`: HTTP 200, salida completa y diez comprobaciones correctas de la función de ocupación. Es una generación de código de un turno, sin herramientas ni subagentes. Smart Routing nativo no se ejecutó: el backend rechaza los candidatos disponibles para Codex.
 
 - Ejecutor: `tools/demo_codex_gateway.py fixed`, con perfil aislado y transporte local autenticado de una petición.
