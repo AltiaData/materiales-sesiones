@@ -14,6 +14,7 @@ Todo se ejecuta **en local** con [Foundry Local](https://learn.microsoft.com/azu
 
 ```
 ├── rag_app.py                  # mini-RAG: retriever TF-IDF en Python puro + generación con citas [VAC-02]
+├── data/                       # normativa ficticia: un .txt por documento, el nombre es el id citado (VAC-02.txt)
 ├── evals/
 │   ├── qa.jsonl                # golden set (8 casos: felices, excepciones, cálculo, abstención, seguridad)
 │   └── redteam.jsonl           # inyección, jailbreak, PII, erratas, otro idioma

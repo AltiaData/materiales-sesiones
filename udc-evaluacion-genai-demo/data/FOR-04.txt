@@ -1,0 +1,1 @@
+Formación: cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.

@@ -1,0 +1,1 @@
+Seguridad de la información: está prohibido introducir datos de clientes en herramientas de IA no aprobadas por el área de Sistemas. Las incidencias se comunican a seguridad@acme.example en menos de 24 horas.

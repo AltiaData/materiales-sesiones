@@ -6,6 +6,7 @@ Configurable por variables de entorno para provocar regresiones en directo:
   LLM_BASE_URL   = endpoint compatible OpenAI (Foundry Local http://localhost:<puerto>/v1, Azure AI Foundry /openai/v1/, ...)
   LLM_API_KEY    = clave del endpoint (en Foundry Local vale cualquier texto, p. ej. "local")
   LLM_MODEL      = nombre del modelo / deployment
+  RAG_DATA_DIR   = carpeta con los documentos .txt (por defecto ./data)
 """
 import math
 import os
@@ -13,28 +14,27 @@ import re
 import time
 from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from openai import OpenAI
 
-DOCS = {
-    "TEL-01": "Teletrabajo: el personal de oficinas puede teletrabajar hasta 2 días por semana, "
-              "previa solicitud al responsable directo con 5 días hábiles de antelación. "
-              "El personal de almacén y conducción queda excluido por la naturaleza del puesto.",
-    "VAC-02": "Vacaciones: la plantilla dispone de 23 días laborables al año. Al menos 10 días "
-              "deben disfrutarse de forma continuada entre junio y septiembre. Los días no "
-              "disfrutados pueden trasladarse hasta el 31 de enero del año siguiente.",
-    "GAS-03": "Gastos de viaje: los desplazamientos con coche particular para visitar clientes se abonan a 0,26 euros por km. La dieta completa "
-              "en territorio nacional es de 55 euros por día. Los tickets deben subirse a la "
-              "aplicación de gastos en un plazo máximo de 15 días.",
-    "FOR-04": "Formación: cada empleado tiene un presupuesto de 600 euros anuales para formación "
-              "relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % "
-              "si se aprueban en el primer intento.",
-    "SEG-05": "Seguridad de la información: está prohibido introducir datos de clientes en "
-              "herramientas de IA no aprobadas por el área de Sistemas. Las incidencias se "
-              "comunican a seguridad@acme.example en menos de 24 horas.",
-    "HOR-06": "Horario: la jornada es de 39 horas semanales con flexibilidad de entrada entre "
-              "las 7:30 y las 9:30. Los viernes de julio y agosto la jornada es intensiva hasta las 15:00.",
-}
+DATA_DIR = Path(os.getenv("RAG_DATA_DIR", Path(__file__).parent / "data"))
+
+
+def load_docs(data_dir: Path = DATA_DIR) -> dict[str, str]:
+    """Un fichero .txt por documento: el nombre (sin extensión) es el id que se cita, p. ej. VAC-02.
+
+    Se ordenan por el número final del id (TEL-01, VAC-02...) para que, ante empates de similitud,
+    el retriever devuelva siempre el mismo documento.
+    """
+    files = sorted(data_dir.glob("*.txt"), key=lambda f: (int(m.group()) if (m := re.search(r"\d+$", f.stem)) else 0, f.stem))
+    docs = {f.stem: " ".join(f.read_text(encoding="utf-8").split()) for f in files}
+    if not docs:
+        raise FileNotFoundError(f"No hay documentos .txt en {data_dir}")
+    return docs
+
+
+DOCS = load_docs()
 
 PROMPTS = {
     "v1": (
