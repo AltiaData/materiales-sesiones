@@ -1,0 +1,4 @@
+# Estado local de DeepEval (configuración del juez, caché de resultados)
+.deepeval/
+.deepeval
+.deepeval-cache.json

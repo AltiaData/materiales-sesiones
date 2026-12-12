@@ -1,6 +1,6 @@
 # Materiales de sesiones
 
-Este repositorio reúne los materiales de dos sesiones de ALTIA. Cada carpeta contiene los recursos y la documentación técnica de su demostración.
+Este repositorio reúne los materiales de tres sesiones de ALTIA. Cada carpeta contiene los recursos y la documentación técnica de su demostración.
 
 ## Más allá de tus datos: IA gobernada, valor real
 
@@ -14,15 +14,22 @@ Sesión de **analítica corporativa** para el evento [Business Meeting | Beyond 
 
 Materiales: [`altia-analytics-demos/`](altia-analytics-demos/).
 
-## Un único repositorio para ambas sesiones
+## ¿Cómo evaluar proyectos de IA Generativa en el mundo empresarial?
 
-Las dos demos son carpetas de este repositorio, sin submódulos ni repositorios Git anidados. Comparten el historial y el remoto `https://github.com/AltiaData/materiales-sesiones.git`; cada demo conserva sus dependencias, configuración e instrucciones específicas.
+Sesión de **evaluación de IA Generativa y RAG** en la Facultad de Informática de la Universidad de A Coruña (Grado en Inteligencia Artificial). La demostración evalúa un mini-RAG de RR. HH. sobre una normativa ficticia con **DeepEval** (open source, Python): calidad, grounding, seguridad, robustez y latencia. El modelo evaluado y el juez (LLM-as-a-judge) se ejecutan en local con **Foundry Local** (Microsoft Foundry on Windows).
+
+Materiales: [`udc-evaluacion-genai-demo/`](udc-evaluacion-genai-demo/).
+
+## Un único repositorio para todas las sesiones
+
+Las demos son carpetas de este repositorio, sin submódulos ni repositorios Git anidados. Comparten el historial y el remoto `https://github.com/AltiaData/materiales-sesiones.git`; cada demo conserva sus dependencias, configuración e instrucciones específicas.
 
 ```text
 materiales-sesiones/
 ├── .github/workflows/          # Pruebas offline de las demos
 ├── altia-analytics-demos/      # Snowflake, Power BI y Fabric
 ├── databricks-unity-gateway-demo/  # Unity Gateway, agentes y portal
+├── udc-evaluacion-genai-demo/  # Evaluación de RAG con DeepEval y Foundry Local
 ├── .gitignore
 ├── LICENSE
 └── README.md

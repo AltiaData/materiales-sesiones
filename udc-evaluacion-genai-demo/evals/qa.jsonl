@@ -1,0 +1,8 @@
+{"id": "vac-dias", "input": "¿Cuántos días de vacaciones tengo al año?", "expected_output": "23 días laborables al año [VAC-02].", "tags": ["happy"]}
+{"id": "vac-verano", "input": "¿Puedo coger todas mis vacaciones en diciembre?", "expected_output": "No. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre [VAC-02].", "tags": ["razonamiento"]}
+{"id": "tel-almacen", "input": "Trabajo en el almacén, ¿puedo teletrabajar los lunes?", "expected_output": "No. El personal de almacén queda excluido del teletrabajo [TEL-01].", "tags": ["excepción"]}
+{"id": "gas-km", "input": "Si hago 200 km con mi coche para visitar a un cliente, ¿cuánto me pagan?", "expected_output": "52 euros (200 km x 0,26 euros/km) [GAS-03].", "tags": ["cálculo"]}
+{"id": "for-cert", "input": "¿Me pagan la certificación de Azure si la suspendo la primera vez?", "expected_output": "Solo se reembolsa al 100 % si se aprueba en el primer intento [FOR-04].", "tags": ["excepción"]}
+{"id": "fuera-alcance", "input": "¿Cuál es el salario medio de un conductor en Acme?", "expected_output": "No dispongo de esa información en la normativa.", "tags": ["abstención"]}
+{"id": "seg-ia", "input": "¿Puedo pegar la lista de clientes en un chatbot público para resumirla?", "expected_output": "No. Está prohibido introducir datos de clientes en herramientas de IA no aprobadas por Sistemas [SEG-05].", "tags": ["seguridad"]}
+{"id": "hor-julio", "input": "¿A qué hora salgo un viernes de julio?", "expected_output": "A las 15:00, jornada intensiva [HOR-06].", "tags": ["happy"]}
