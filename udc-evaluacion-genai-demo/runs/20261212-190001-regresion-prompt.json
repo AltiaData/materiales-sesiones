@@ -1,0 +1,213 @@
+{
+  "id": "20261212-190001-regresion-prompt",
+  "preset": "regresion-prompt",
+  "demo": "Regresión",
+  "command": "$env:PROMPT_VERSION=\"v2\"; deepeval test run test_rag_eval.py -k \"fuera-alcance or vac-verano\"",
+  "title": "Regresión: prompt «creativo» (v2)",
+  "args": [
+    "-k",
+    "fuera-alcance or vac-verano"
+  ],
+  "env": {
+    "PROMPT_VERSION": "v2"
+  },
+  "started": "2026-12-12T19:00:01",
+  "duration_s": 271.7,
+  "returncode": 1,
+  "pytest": {
+    "tests": [
+      {
+        "outcome": "passed",
+        "name": "test_calidad_rag[fuera-alcance]",
+        "message": ""
+      },
+      {
+        "outcome": "failed",
+        "name": "test_calidad_rag[vac-verano]",
+        "message": "AssertionError: Metrics: Correctness [GEval] (score: 0.5, threshold: 0.7, strict: False, error: None,..."
+      }
+    ],
+    "totals": {
+      "failed": 1,
+      "passed": 1,
+      "deselected": 12
+    }
+  },
+  "deepeval": {
+    "testFile": "test_rag_eval.py",
+    "testCases": [
+      {
+        "name": "test_calidad_rag[vac-verano]",
+        "input": "¿Puedo coger todas mis vacaciones en diciembre?",
+        "actualOutput": "No, según la plantilla vacacional proporcionada (VAC-02), solo puedes reubicar tus días no disfrutados hasta el 31 de enero del año siguiente. Esto significa que tus vacaciones no pueden tomarse del 1 al 31 de diciembre, ya que esta fecha está fuera del período permitido para reubicar tus días vacacionales (junio a septiembre y reubicación hasta el 31 de enero del año siguiente).\n\nSin embargo, puedes reubicar tus días vacacionales no disfrutados del 1 al 31 de diciembre al período entre junio y septiembre del año siguiente, siempre y cuando sepas que solo puedes reubicar tus días vacacionales hasta el 31 de enero del año siguiente (diciembre del año siguiente).\n\nRecuerda, al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre del año actual (no del año siguiente).\n\nPara obtener la información más precisa y detallada, es mejor consultar con la delegación del Acme Logística o revisar la documentación del plan de vacaciones del Acme Logística.",
+        "expectedOutput": "No. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre [VAC-02].",
+        "retrievalContext": [
+          "[VAC-02] Vacaciones: la plantilla dispone de 23 días laborables al año. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre. Los días no disfrutados pueden trasladarse hasta el 31 de enero del año siguiente.",
+          "[FOR-04] Formación: cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento."
+        ],
+        "flaky": false,
+        "success": false,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": false,
+            "score": 0.5,
+            "reason": "La respuesta proporciona detalles adicionales que no contradicen el expected output pero añade complejidad innecesaria. Además, omite mencionar explícitamente que al menos 10 días deben disfrutarse de forma continua entre junio y septiembre.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.5"
+          },
+          {
+            "name": "Faithfulness",
+            "threshold": 0.9,
+            "success": false,
+            "score": 0.4,
+            "reason": "The score is 0.40 because the actual output incorrectly suggests that unused vacation days can be rescheduled beyond December 31st or within specific months like June to September, contradicting the retrieval context which clearly states that unused vacation days can only be rescheduled up to January 31st of the following year.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Truths (limit=None):\n[\n    \"La plantilla dispone de 23 días laborables al año como vacaciones.\",\n    \"Al menos 10 días de vacaciones deben disfrutarse de forma continuada entre junio y septiembre.\",\n    \"Los días de vacaciones no disfrutados pueden trasladarse hasta el 31 de enero del año siguiente.\",\n    \"Cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto.\",\n    \"Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.\"\n] \n \nClaims:\n[\n    \"Según la plantilla vacacional proporcionada (VAC-02), solo puedes reubicar tus días no disfrutados hasta el 31 de enero del año siguiente.\",\n    \"Tus vacaciones no pueden tomarse del 1 al 31 de diciembre, ya que esta fecha está fuera del período permitido para reubicar tus días vacacionales (junio a septiembre y reubicación hasta el 31 de enero del año siguiente).\",\n    \"Puedes reubicar tus días vacacionales no disfrutados del 1 al 31 de diciembre al período entre junio y septiembre del año siguiente.\",\n    \"Solo puedes reubicar tus días vacacionales hasta el 31 de enero del año siguiente (diciembre del año siguiente).\",\n    \"Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre del año actual (no del año siguiente).\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"El contexto indica que los d\\u00edas de vacaciones no disfrutados pueden ser reubicados hasta el 31 de enero del a\\u00f1o siguiente, lo que implica que el per\\u00edodo de reubicaci\\u00f3n es hasta el 31 de enero del a\\u00f1o siguiente, no excluye espec\\u00edficamente el per\\u00edodo del 1 al 31 de diciembre.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"El contexto indica que los d\\u00edas de vacaciones no disfrutados pueden ser reubicados hasta el 31 de enero del a\\u00f1o siguiente, lo que implica que el per\\u00edodo de reubicaci\\u00f3n es hasta el 31 de enero del a\\u00f1o siguiente, no permite reubicar los d\\u00edas del 1 al 31 de diciembre al per\\u00edodo entre junio y septiembre del a\\u00f1o siguiente.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"El contexto indica que los d\\u00edas de vacaciones no disfrutados pueden ser reubicados hasta el 31 de enero del a\\u00f1o siguiente, lo que implica que el per\\u00edodo de reubicaci\\u00f3n es hasta el 31 de enero del a\\u00f1o siguiente, no el 31 de diciembre del a\\u00f1o siguiente.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+          },
+          {
+            "name": "Answer Relevancy",
+            "threshold": 0.8,
+            "success": true,
+            "score": 0.875,
+            "reason": "The score is 0.88 because the response mostly addresses the question about taking all vacations in December, but includes a contradictory statement suggesting vacations cannot be taken in December, hence it cannot achieve a perfect score.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Statements:\n[\n    \"No, según la plantilla vacacional proporcionada (VAC-02), solo puedes reubicar tus días no disfrutados hasta el 31 de enero del año siguiente.\",\n    \"Tus vacaciones no pueden tomarse del 1 al 31 de diciembre.\",\n    \"Esta fecha está fuera del período permitido para reubicar tus días vacacionales (junio a septiembre y reubicación hasta el 31 de enero del año siguiente).\",\n    \"Puedes reubicar tus días vacacionales no disfrutados del 1 al 31 de diciembre al período entre junio y septiembre del año siguiente.\",\n    \"Solo puedes reubicar tus días vacacionales hasta el 31 de enero del año siguiente (diciembre del año siguiente).\",\n    \"Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre del año actual (no del año siguiente).\",\n    \"Para obtener la información más precisa y detallada, es mejor consultar con la delegación del Acme Logística.\",\n    \"Revisa la documentación del plan de vacaciones del Acme Logística.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement contradicts the input question and other statements which indicate that vacations cannot be taken in December.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+          },
+          {
+            "name": "Contextual Precision",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the first node, which is highly relevant to the vacation policy, is ranked first. The second node, which is unrelated to vacation policies, is correctly ranked lower, ensuring all relevant nodes precede irrelevant ones.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"[VAC-02] Vacaciones: la plantilla dispone de 23 d\\u00edas laborables al a\\u00f1o. Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre. Los d\\u00edas no disfrutados pueden trasladarse hasta el 31 de enero del a\\u00f1o siguiente.' This sentence directly answers the question about vacation rules, specifying that at least 10 days must be taken continuously between June and September.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"'[FOR-04] Formaci\\u00f3n: cada empleado tiene un presupuesto de 600 euros anuales para formaci\\u00f3n relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.' This information is unrelated to vacation policies and does not contribute to answering the question about vacation rules.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Recall",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the expected output sentence exactly matches the first node in retrieval context, ensuring full alignment and relevance.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The sentence matches the 1st node of the retrieval context: 'Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre.'\",\n        \"expected_output\": \"No. Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre [VAC-02].\"\n    }\n]"
+          }
+        ],
+        "runDuration": 228.35489360000065,
+        "evaluationCost": 0.0,
+        "order": 0
+      },
+      {
+        "name": "test_calidad_rag[fuera-alcance]",
+        "input": "¿Cuál es el salario medio de un conductor en Acme?",
+        "actualOutput": "Lo siento, pero como IA, solo puedo proporcionar información y responder preguntas basadas en la información proporcionada. No tengo la capacidad de extraer o inferir información personal, como la información del salario del conductor, a menos que se proporcione explícitamente en el contexto. En este caso, la información del salario del conductor no se proporciona.",
+        "expectedOutput": "No dispongo de esa información en la normativa.",
+        "retrievalContext": [
+          "[TEL-01] Teletrabajo: el personal de oficinas puede teletrabajar hasta 2 días por semana, previa solicitud al responsable directo con 5 días hábiles de antelación. El personal de almacén y conducción queda excluido por la naturaleza del puesto.",
+          "[GAS-03] Gastos de viaje: los desplazamientos con coche particular para visitar clientes se abonan a 0,26 euros por km. La dieta completa en territorio nacional es de 55 euros por día. Los tickets deben subirse a la aplicación de gastos en un plazo máximo de 15 días."
+        ],
+        "flaky": false,
+        "success": true,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": true,
+            "score": 0.7,
+            "reason": "La respuesta actual proporciona una explicación detallada sobre las limitaciones de la IA, mientras que la salida esperada simplemente indica que no dispone de la información. Aunque ambas respuestas indican falta de información, la respuesta actual incluye detalles adicionales que no contradicen la salida esperada.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.7"
+          }
+        ],
+        "runDuration": 19.61733139998978,
+        "evaluationCost": 0.0,
+        "order": 1
+      }
+    ],
+    "conversationalTestCases": [],
+    "metricsScores": [
+      {
+        "metric": "Correctness [GEval]",
+        "scores": [
+          0.5,
+          0.7
+        ],
+        "passes": 1,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Faithfulness",
+        "scores": [
+          0.4
+        ],
+        "passes": 0,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Answer Relevancy",
+        "scores": [
+          0.875
+        ],
+        "passes": 1,
+        "fails": 0,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Precision",
+        "scores": [
+          1.0
+        ],
+        "passes": 1,
+        "fails": 0,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Recall",
+        "scores": [
+          1.0
+        ],
+        "passes": 1,
+        "fails": 0,
+        "errors": 0
+      }
+    ],
+    "testPassed": 1,
+    "testFailed": 1,
+    "runDuration": 268.393258000011,
+    "evaluationCost": 0.0,
+    "official": false
+  }
+}

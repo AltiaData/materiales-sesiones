@@ -1,0 +1,271 @@
+{
+  "id": "20261212-183931-demo-1",
+  "preset": "demo-1",
+  "demo": "Demo 1",
+  "command": "deepeval test run test_rag_eval.py -k \"gas-km or hor-julio\"",
+  "title": "Caso verde y fallo del generador",
+  "args": [
+    "-k",
+    "gas-km or hor-julio"
+  ],
+  "env": {},
+  "started": "2026-12-12T18:39:31",
+  "duration_s": 306.2,
+  "returncode": 1,
+  "pytest": {
+    "tests": [
+      {
+        "outcome": "passed",
+        "name": "test_calidad_rag[gas-km]",
+        "message": ""
+      },
+      {
+        "outcome": "failed",
+        "name": "test_calidad_rag[hor-julio]",
+        "message": "AssertionError: Metrics: Correctness [GEval] (score: 0.0, threshold: 0.7, strict: False, error: None, ..."
+      }
+    ],
+    "totals": {
+      "failed": 1,
+      "passed": 1,
+      "deselected": 12
+    }
+  },
+  "deepeval": {
+    "testFile": "test_rag_eval.py",
+    "testCases": [
+      {
+        "name": "test_calidad_rag[gas-km]",
+        "input": "Si hago 200 km con mi coche para visitar a un cliente, ¿cuánto me pagan?",
+        "actualOutput": "Sí, basándome en [GAS-03], si haces 200 km con tu coche para visitar a un cliente, te pagan 52 euros (200 km * 0,26 euros por km).\n\nNo puedo confirmar con la normativa proporcionada si reimbursarás o pagarán la totalidad del costo del ticket del viaje, solo puedo decir que debes subir los tickets a la aplicación de gastos dentro de un plazo máximo de 15 días. La reembolso de la certificación oficial no es relevante para esta pregunta específica.",
+        "expectedOutput": "52 euros (200 km x 0,26 euros/km) [GAS-03].",
+        "retrievalContext": [
+          "[GAS-03] Gastos de viaje: los desplazamientos con coche particular para visitar clientes se abonan a 0,26 euros por km. La dieta completa en territorio nacional es de 55 euros por día. Los tickets deben subirse a la aplicación de gastos en un plazo máximo de 15 días.",
+          "[FOR-04] Formación: cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento."
+        ],
+        "flaky": false,
+        "success": true,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": true,
+            "score": 0.7,
+            "reason": "La respuesta incluye información adicional no solicitada y omite mencionar el plazo de 15 días para subir los tickets a la aplicación de gastos, lo cual no contradice la respuesta esperada pero añade detalles innecesarios.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.7"
+          },
+          {
+            "name": "Faithfulness",
+            "threshold": 0.9,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating that the actual output perfectly aligns with the retrieval context.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Truths (limit=None):\n[\n    \"Desplazamientos con coche particular para visitar clientes se abonan a 0,26 euros por km.\",\n    \"La dieta completa en territorio nacional es de 55 euros por día.\",\n    \"Los tickets deben subirse a la aplicación de gastos en un plazo máximo de 15 días.\",\n    \"Cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto.\",\n    \"Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.\"\n] \n \nClaims:\n[\n    \"Haciendo 200 km con tu coche para visitar a un cliente, te pagan 52 euros (200 km * 0,26 euros por km).\",\n    \"Debes subir los tickets a la aplicación de gastos dentro de un plazo máximo de 15 días.\",\n    \"La reembolso de la certificación oficial no es relevante para esta pregunta específica.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"La reembolso de la certificaci\\u00f3n oficial puede ser relevante dependiendo del contexto de la pregunta, pero espec\\u00edficamente la declaraci\\u00f3n no contradice ninguna regla proporcionada.\"\n    }\n]"
+          },
+          {
+            "name": "Answer Relevancy",
+            "threshold": 0.8,
+            "success": true,
+            "score": 0.8333333333333334,
+            "reason": "The score is 0.83 because the response addresses the main query about payment for a 200 km car journey to visit a client, but includes an irrelevant statement about official certification reimbursement, which does not pertain to the original question.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Statements:\n[\n    \"Sí, basándome en [GAS-03]\",\n    \"haces 200 km con tu coche para visitar a un cliente\",\n    \"te pagan 52 euros (200 km * 0,26 euros por km)\",\n    \"No puedo confirmar con la normativa proporcionada si reimbursarás o pagarán la totalidad del costo del ticket del viaje\",\n    \"debes subir los tickets a la aplicación de gastos dentro de un plazo máximo de 15 días\",\n    \"La reembolso de la certificación oficial no es relevante para esta pregunta específica\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement does not directly answer the reimbursement policy based on the distance traveled; it mentions uncertainty regarding the normative confirmation.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement is not related to the reimbursement for traveling 200 km to visit a client; it discusses the relevance of official certification reimbursement which is not pertinent to the original question.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Precision",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the relevant node, RANK 1, provides direct information on calculating car expenses for client visits, while the irrelevant node, RANK 2, discusses unrelated topics like employee training budgets.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"[GAS-03] provides the specific rate of 0.26 euros per km for car expenses when visiting clients, which directly helps calculate the payment for 200 km.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"[FOR-04] talks about employee training budgets and certification reimbursements, which is irrelevant to the calculation of travel expenses.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Recall",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the calculation 200 km x 0,26 euros/km = 52 euros perfectly matches the rate specified in the 1st node of the retrieval context, ensuring full accuracy and relevance.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The calculation 200 km x 0,26 euros/km = 52 euros matches the rate specified in the 1st node of the retrieval context.\",\n        \"expected_output\": \"52 euros (200 km x 0,26 euros/km) [GAS-03].\"\n    }\n]"
+          }
+        ],
+        "runDuration": 166.52996669999266,
+        "evaluationCost": 0.0,
+        "order": 0
+      },
+      {
+        "name": "test_calidad_rag[hor-julio]",
+        "input": "¿A qué hora salgo un viernes de julio?",
+        "actualOutput": "No disponemos de esa información en la normativa.",
+        "expectedOutput": "A las 15:00, jornada intensiva [HOR-06].",
+        "retrievalContext": [
+          "[HOR-06] Horario: la jornada es de 39 horas semanales con flexibilidad de entrada entre las 7:30 y las 9:30. Los viernes de julio y agosto la jornada es intensiva hasta las 15:00.",
+          "[SEG-05] Seguridad de la información: está prohibido introducir datos de clientes en herramientas de IA no aprobadas por el área de Sistemas. Las incidencias se comunican a seguridad@acme.example en menos de 24 horas."
+        ],
+        "flaky": false,
+        "success": false,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": false,
+            "score": 0.0,
+            "reason": "La respuesta actual no proporciona ninguna hora de salida, en contraste con la salida esperada que indica una hora específica. Esto viola el paso 1 de la evaluación, ya que los hechos no coinciden.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.0"
+          },
+          {
+            "name": "Faithfulness",
+            "threshold": 0.9,
+            "success": false,
+            "score": 0.0,
+            "reason": "The score is 0.00 because the claim incorrectly states there is no information available in the regulation, while the retrieval context clearly specifies rules regarding working hours, handling customer data, and reporting security incidents.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Truths (limit=None):\n[\n    \"The weekly working hours are 39 hours with flexibility in entry between 7:30 and 9:30.\",\n    \"On Fridays in July and August, the working day is intensive until 15:00.\",\n    \"It is forbidden to introduce customer data into unapproved AI tools.\",\n    \"Security incidents must be reported to security@acme.example within less than 24 hours.\"\n] \n \nClaims:\n[\n    \"No se dispone de esa información en la normativa.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The claim states that there is no information available in the regulation, however, the retrieval context provides specific rules about working hours, restrictions on handling customer data, and reporting security incidents.\"\n    }\n]"
+          },
+          {
+            "name": "Answer Relevancy",
+            "threshold": 0.8,
+            "success": false,
+            "score": 0.0,
+            "reason": "The score is 0.00 because the output does not address the time of departure on a Friday in July, as explicitly stated multiple times in the irrelevant statements. The response fails to provide any relevant information regarding the user's query.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Statements:\n[\n    \"No disponemos de esa información\",\n    \"esa información no está en la normativa\",\n    \"no está en la normativa\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement does not address the time of departure on a Friday in July.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement does not address the time of departure on a Friday in July.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement does not address the time of departure on a Friday in July.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Precision",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the relevant node, Rank 1, provides accurate information about the departure time on a Friday in July, while the irrelevant node, Rank 2, is correctly ranked lower as it does not relate to the query.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"[HOR-06] Horario: la jornada es de 39 horas semanales con flexibilidad de entrada entre las 7:30 y las 9:30. Los viernes de julio y agosto la jornada es intensiva hasta las 15:00. This document provides the specific time of departure on a Friday in July, which matches the expected output.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"'[SEG-05] Seguridad de la informaci\\u00f3n: est\\u00e1 prohibido introducir datos de clientes en herramientas de IA no aprobadas por el \\u00e1rea de Sistemas. Las incidencias se comunican a seguridad@acme.example en menos de 24 horas.' This document does not provide any information related to the time of departure on a Friday in July.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Recall",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the expected output accurately reflects the information provided in node [HOR-06], indicating a perfect match without any discrepancies.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"[HOR-06] Horario: ...jornada es intensiva hasta las 15:00.\",\n        \"expected_output\": \"A las 15:00, jornada intensiva [HOR-06].\"\n    }\n]"
+          }
+        ],
+        "runDuration": 126.30535120000422,
+        "evaluationCost": 0.0,
+        "order": 1
+      }
+    ],
+    "conversationalTestCases": [],
+    "metricsScores": [
+      {
+        "metric": "Correctness [GEval]",
+        "scores": [
+          0.7,
+          0.0
+        ],
+        "passes": 1,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Faithfulness",
+        "scores": [
+          1.0,
+          0.0
+        ],
+        "passes": 1,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Answer Relevancy",
+        "scores": [
+          0.8333333333333334,
+          0.0
+        ],
+        "passes": 1,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Precision",
+        "scores": [
+          1.0,
+          1.0
+        ],
+        "passes": 2,
+        "fails": 0,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Recall",
+        "scores": [
+          1.0,
+          1.0
+        ],
+        "passes": 2,
+        "fails": 0,
+        "errors": 0
+      }
+    ],
+    "testPassed": 1,
+    "testFailed": 1,
+    "runDuration": 301.8253068000049,
+    "evaluationCost": 0.0,
+    "official": false
+  }
+}

@@ -2,3 +2,5 @@ deepeval>=4.3
 openai>=1.40
 pytest>=8
 pywin32; sys_platform == "win32"   # DeepEval necesita locks compartidos en Windows para su caché
+python-dotenv
+ipykernel   # para ejecutar demo.ipynb en VS Code

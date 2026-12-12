@@ -1,0 +1,27 @@
+{
+  "id": "20261212-180338-demo-5",
+  "preset": "demo-5",
+  "title": "Latencia y coste",
+  "args": [
+    "-k",
+    "latencia"
+  ],
+  "env": {},
+  "started": "2026-12-12T18:03:38",
+  "duration_s": 37.6,
+  "returncode": 0,
+  "pytest": {
+    "tests": [
+      {
+        "outcome": "passed",
+        "name": "test_latencia_y_coste",
+        "message": ""
+      }
+    ],
+    "totals": {
+      "passed": 1,
+      "deselected": 13
+    }
+  },
+  "deepeval": null
+}

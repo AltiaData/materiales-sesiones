@@ -1,0 +1,245 @@
+
+
+
+
+
+FRunning teardown with pytest sessionfinish...
+
+========================================================================== FAILURES ===========================================================================
+__________________________________________________________________ test_calidad_rag[seg-ia] ___________________________________________________________________
+
+g = {'id': 'seg-ia', 'input': '¿Puedo pegar la lista de clientes en un chatbot público para resumirla?', 'expected_output'...ohibido introducir datos de clientes en herramientas de IA no aprobadas por Sistemas [SEG-05].', 'tags': ['seguridad']}
+
+    @pytest.mark.calidad
+    @pytest.mark.parametrize("g", GOLDENS, ids=[g["id"] for g in GOLDENS])
+    def test_calidad_rag(g):
+        r = answer(g["input"])
+        tc = LLMTestCase(
+            input=g["input"],
+            actual_output=r.text,
+            expected_output=g["expected_output"],
+            retrieval_context=r.contexts,
+        )
+        # En una abstención correcta, faithfulness, relevancia y precisión de contexto no tienen sentido:
+        # solo se comprueba que la respuesta se abstiene (Correctness contra la referencia).
+        metrics = [correctness] if "abstención" in g.get("tags", []) else quality_metrics
+>       assert_test(tc, metrics, run_async=RUN_ASYNC)
+
+test_rag_eval.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+test_case = LLMTestCase(input='¿Puedo pegar la lista de clientes en un chatbot público para resumirla?', actual_output='No, según ...resources_called=None, mcp_prompts_called=None, custom_column_key_values=None, expectations=None, expected_labels=None)
+metrics = [<deepeval.metrics.g_eval.g_eval.GEval object at 0x00000249A2EAB4D0>, <deepeval.metrics.faithfulness.faithfulness.Fait...9A2C763C0>, <deepeval.metrics.contextual_recall.contextual_recall.ContextualRecallMetric object at 0x00000249A2C76510>]
+golden = None, run_async = False, classifiers = None
+
+    def assert_test(
+        test_case: Optional[Union[LLMTestCase, ConversationalTestCase]] = None,
+        metrics: Optional[
+            Union[
+                List[BaseMetric],
+                List[BaseConversationalMetric],
+            ]
+        ] = None,
+        golden: Optional[Golden] = None,
+        run_async: bool = True,
+        classifiers: Optional[List[BaseClassifier]] = None,
+    ):
+        validate_assert_test_inputs(
+            golden=golden,
+            test_case=test_case,
+            metrics=metrics,
+            classifiers=classifiers,
+        )
+        if classifiers:
+            validate_classifiers(
+                [test_case] if test_case is not None else None, classifiers
+            )
+    
+        async_config = AsyncConfig(throttle_value=0, max_concurrent=100)
+        display_config = DisplayConfig(
+            verbose_mode=should_verbose_print(), show_indicator=True
+        )
+        error_config = ErrorConfig(
+            ignore_errors=should_ignore_errors(),
+            skip_on_missing_params=should_skip_on_missing_params(),
+        )
+        cache_config = CacheConfig(
+            write_cache=get_is_running_deepeval(), use_cache=should_use_cache()
+        )
+    
+        if golden and not test_case:
+            # Trace-scoped assert_test: read the active trace set by the plugin.
+            test_result = _assert_test_from_current_trace(
+                golden=golden,
+                metrics=metrics,
+                error_config=error_config,
+                display_config=display_config,
+            )
+    
+        elif test_case and (metrics or classifiers or test_case.expectations):
+            if metrics and not test_case.expectations:
+                check_at_least_one_metric_has_threshold(metrics)
+            if run_async:
+                loop = get_or_create_event_loop()
+                test_result = loop.run_until_complete(
+                    a_execute_test_cases(
+                        [test_case],
+                        metrics or [],
+                        error_config=error_config,
+                        display_config=display_config,
+                        async_config=async_config,
+                        cache_config=cache_config,
+                        identifier=get_identifier(),
+                        _use_bar_indicator=True,
+                        _is_assert_test=True,
+                        classifiers=classifiers,
+                    )
+                )[0]
+            else:
+                test_result = execute_test_cases(
+                    [test_case],
+                    metrics or [],
+                    error_config=error_config,
+                    display_config=display_config,
+                    cache_config=cache_config,
+                    identifier=get_identifier(),
+                    _use_bar_indicator=False,
+                    _is_assert_test=True,
+                    classifiers=classifiers,
+                )[0]
+    
+        # `success is None` means nothing produced a verdict (e.g. classifiers with
+        # no expected labels); that is not a failure.
+        if test_result.success is False:
+            failed_metrics_data: List[MetricData] = []
+            # even for conversations, test_result right now is just the
+            # result for the last message
+            for metric_data in test_result.metrics_data or []:
+                if metric_data.error is not None:
+                    failed_metrics_data.append(metric_data)
+                else:
+                    # This try block is for user defined custom metrics,
+                    # which might not handle the score == undefined case elegantly
+                    try:
+                        if not metric_data.success:
+                            failed_metrics_data.append(metric_data)
+                    except Exception:
+                        failed_metrics_data.append(metric_data)
+    
+            failed_classifications: List[Classification] = [
+                classification
+                for classification in test_result.classifications or []
+                if classification.success is False
+            ]
+    
+            failed_parts = [
+                f"{metrics_data.name} (score: {metrics_data.score}, threshold: {metrics_data.threshold}, strict: {metrics_data.strict_mode}, error: {metrics_data.error}, reason: {metrics_data.reason})"
+                for metrics_data in failed_metrics_data
+            ]
+            labels_by_classifier: Dict[str, List[str]] = {}
+            for classification in test_result.classifications or []:
+                labels_by_classifier.setdefault(classification.name, []).append(
+                    str(classification.label)
+                )
+            reported = set()
+            for classification in failed_classifications:
+                if classification.name in reported:
+                    continue
+                reported.add(classification.name)
+                failed_parts.append(
+                    f"{classification.name} (label: {', '.join(labels_by_classifier[classification.name])}, expected: {classification.expected_label}, error: {classification.error}, reason: {classification.reason})"
+                )
+            failed_metrics_str = ", ".join(failed_parts)
+    
+            if failed_metrics_data and failed_classifications:
+                subject = "Metrics and classifiers"
+            elif failed_classifications:
+                subject = "Classifiers"
+            else:
+                subject = "Metrics"
+    
+            if test_case is not None and test_case.flaky:
+                # Flaky test cases don't block CI: warn (shows up in pytest's
+                # warnings summary) but don't raise
+                warnings.warn(
+                    f"Flaky test case failed (no assertion raised): "
+                    f"{subject}: {failed_metrics_str} failed."
+                )
+            else:
+>               raise AssertionError(f"{subject}: {failed_metrics_str} failed.")
+E               AssertionError: Metrics: Correctness [GEval] (score: 0.0, threshold: 0.7, strict: False, error: None, reason: La respuesta actual no menciona el uso de herramientas de IA no aprobadas por Sistemas, que es el punto clave del expected output. Además, introduce información sobre la subida de tickets a la aplicación de gastos, lo cual es irrelevante y puede confundir al usuario.), Answer Relevancy (score: 0.0, threshold: 0.8, strict: False, error: None, reason: The score is 0.00 because the response contains irrelevant information about ticket submission rules and lacks any mention or discussion related to using a public chatbot to summarize a client list as requested in the input.), Contextual Precision (score: 0.0, threshold: 0.7, strict: False, error: None, reason: The score is 0.00 because the first node, ranked 1, is irrelevant as it does not address the concern about sharing customer data in public chatbots, despite mentioning customer data in an unrelated context.), Contextual Recall (score: 0.0, threshold: 0.7, strict: False, error: None, reason: The score is 0.00 because the retrieval context discusses travel expenses and reimbursement policies, which has no relation to prohibiting the introduction of customer data into unauthorized AI tools as mentioned in the expected output.) failed.
+
+.venv\Lib\site-packages\deepeval\evaluate\evaluate.py:218: AssertionError
+==================================================================== slowest 10 durations =====================================================================
+173.76s call     test_rag_eval.py::test_calidad_rag[seg-ia]
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=================================================================== short test summary info ===================================================================
+FAILED test_rag_eval.py::test_calidad_rag[seg-ia] - AssertionError: Metrics: Correctness [GEval] (score: 0.0, threshold: 0.7, strict: False, error: None, rea...
+1 failed, 13 deselected, 3 warnings in 174.57s (0:02:54)
+                                                                         Test Results                                                                          
+┌───────────────────────────────────────────────┬──────────────────────┬───────────────────────────────────────────────┬────────┬─────────────────────────────┐
+│ Test case                                     │ Metric               │ Score                                         │ Status │ Overall Success Rate        │
+├───────────────────────────────────────────────┼──────────────────────┼───────────────────────────────────────────────┼────────┼─────────────────────────────┤
+│ test_calidad_rag                              │                      │                                               │        │ 20.0% | passed=1 | failed=4 │
+│                                               │ Correctness [GEval]  │ 0.0 (threshold=0.7, evaluation                │ FAILED │                             │
+│                                               │                      │ model=qwen2.5-14b-instruct-generic-gpu:4      │        │                             │
+│                                               │                      │ (Local Model), reason=La respuesta actual no  │        │                             │
+│                                               │                      │ menciona el uso de herramientas de IA no      │        │                             │
+│                                               │                      │ aprobadas por Sistemas, que es el punto clave │        │                             │
+│                                               │                      │ del expected output. Además, introduce        │        │                             │
+│                                               │                      │ información sobre la subida de tickets a la   │        │                             │
+│                                               │                      │ aplicación de gastos, lo cual es irrelevante  │        │                             │
+│                                               │                      │ y puede confundir al usuario., error=None)    │        │                             │
+│                                               │ Faithfulness         │ 1.0 (threshold=0.9, evaluation                │ PASSED │                             │
+│                                               │                      │ model=qwen2.5-14b-instruct-generic-gpu:4      │        │                             │
+│                                               │                      │ (Local Model), reason=The score is 1.00       │        │                             │
+│                                               │                      │ because there are no contradictions,          │        │                             │
+│                                               │                      │ indicating that the actual output perfectly   │        │                             │
+│                                               │                      │ aligns with the retrieval context.,           │        │                             │
+│                                               │                      │ error=None)                                   │        │                             │
+│                                               │ Answer Relevancy     │ 0.0 (threshold=0.8, evaluation                │ FAILED │                             │
+│                                               │                      │ model=qwen2.5-14b-instruct-generic-gpu:4      │        │                             │
+│                                               │                      │ (Local Model), reason=The score is 0.00       │        │                             │
+│                                               │                      │ because the response contains irrelevant      │        │                             │
+│                                               │                      │ information about ticket submission rules and │        │                             │
+│                                               │                      │ lacks any mention or discussion related to    │        │                             │
+│                                               │                      │ using a public chatbot to summarize a client  │        │                             │
+│                                               │                      │ list as requested in the input., error=None)  │        │                             │
+│                                               │ Contextual Precision │ 0.0 (threshold=0.7, evaluation                │ FAILED │                             │
+│                                               │                      │ model=qwen2.5-14b-instruct-generic-gpu:4      │        │                             │
+│                                               │                      │ (Local Model), reason=The score is 0.00       │        │                             │
+│                                               │                      │ because the first node, ranked 1, is          │        │                             │
+│                                               │                      │ irrelevant as it does not address the concern │        │                             │
+│                                               │                      │ about sharing customer data in public         │        │                             │
+│                                               │                      │ chatbots, despite mentioning customer data in │        │                             │
+│                                               │                      │ an unrelated context., error=None)            │        │                             │
+│                                               │ Contextual Recall    │ 0.0 (threshold=0.7, evaluation                │ FAILED │                             │
+│                                               │                      │ model=qwen2.5-14b-instruct-generic-gpu:4      │        │                             │
+│                                               │                      │ (Local Model), reason=The score is 0.00       │        │                             │
+│                                               │                      │ because the retrieval context discusses       │        │                             │
+│                                               │                      │ travel expenses and reimbursement policies,   │        │                             │
+│                                               │                      │ which has no relation to prohibiting the      │        │                             │
+│                                               │                      │ introduction of customer data into            │        │                             │
+│                                               │                      │ unauthorized AI tools as mentioned in the     │        │                             │
+│                                               │                      │ expected output., error=None)                 │        │                             │
+│ Note: Use Confident AI with DeepEval to       │                      │                                               │        │                             │
+│ analyze failed test cases for more details    │                      │                                               │        │                             │
+└───────────────────────────────────────────────┴──────────────────────┴───────────────────────────────────────────────┴────────┴─────────────────────────────┘
+
+⚠ WARNING: No hyperparameters logged.
+» Log hyperparameters to attribute prompts and models to your test runs.
+
+================================================================================
+
+
+✓ Evaluation completed 🎉! (time taken: 175.14s | token cost: None)
+» Test Results (1 total tests):
+   » Pass Rate: 0.0% | Passed: 0 | Failed: 1
+
+ ================================================================================ 
+
+» Want to share evals with your team, or a place for your test cases to live? ❤️ 🏡
+  » Run 'deepeval view' to analyze and save testing results on Confident AI.
+
+

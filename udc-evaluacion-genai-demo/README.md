@@ -9,6 +9,8 @@ Todo se ejecuta **en local** con [Foundry Local](https://learn.microsoft.com/azu
 
 - [REPRODUCIR.md](REPRODUCIR.md): instalación desde cero (Foundry Local, modelos, entorno Python y juez), comandos de cada demo con tiempos y resultados esperados, checklist previa a la sesión y problemas conocidos.
 - [STORYTELLING.md](STORYTELLING.md): guion de los 20 minutos de demo, acto por acto (qué contar, qué ejecutar, qué se ve y frases clave), con plan B si algo falla en directo.
+- [demo.ipynb](demo.ipynb): cuaderno con la preparación y todas las demos, guardado ya ejecutado como plan B.
+- Interfaz web (`python web_app.py`): chat con el RAG, lanzador de las demos y visor detallado de los resultados (ver «Interfaz web y cuaderno»).
 
 ## Estructura
 
@@ -20,6 +22,11 @@ Todo se ejecuta **en local** con [Foundry Local](https://learn.microsoft.com/azu
 │   └── redteam.jsonl           # inyección, jailbreak, PII, erratas, otro idioma
 ├── tests/test_retriever.py     # tests deterministas, sin LLM
 ├── test_rag_eval.py            # suite DeepEval: calidad, grounding, seguridad, latencia/coste
+├── eval_runner.py              # lanza las demos de la suite y guarda cada ejecución en runs/
+├── foundry_local.py            # arranca/reinicia Foundry Local, carga los modelos y escribe el puerto en .env
+├── web_app.py + web/index.html # interfaz web: chat, lanzador de evaluaciones y visor de resultados
+├── demo.ipynb                  # cuaderno: preparación paso a paso y demos, guardado ya ejecutado (plan B)
+├── runs/                       # ejecuciones guardadas (JSON con el detalle + .log de DeepEval)
 ├── pytest.ini                  # marcas: calidad, seguridad
 ├── requirements.txt
 └── .env.example
@@ -64,23 +71,49 @@ foundry server status                    # «Web URLs» = endpoint, p. ej. http:
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 3. Variables (o copia .env.example a .env y cárgalo)
-$env:LLM_BASE_URL = "http://127.0.0.1:62717/v1"   # el puerto CAMBIA en cada arranque: cópialo de «foundry server status»
-$env:LLM_API_KEY  = "local"
-$env:LLM_MODEL    = "Phi-4-mini-instruct-generic-gpu:5"
-$env:LATENCY_P95_MAX = "20"
-$env:DEEPEVAL_TELEMETRY_OPT_OUT = "1"
-$env:DEEPEVAL_DISABLE_TIMEOUTS = "1"     # el juez local de 14B puede pasar de los 180 s por caso que DeepEval permite por defecto
+# 3. Variables del generador y del juez: copia la plantilla y edítala (ver más abajo)
+Copy-Item .env.example .env
 
-# 4. Juez local para DeepEval (endpoint compatible OpenAI)
-$env:LOCAL_MODEL_API_KEY = "local"
-deepeval set-local-model --model "qwen2.5-14b-instruct-generic-gpu:4" --base-url $env:LLM_BASE_URL
-# Si el puerto cambia, vuelve a ejecutar set-local-model con la nueva URL.
-
-# 5. Comprobación rápida
+# 4. Comprobación rápida
 python rag_app.py "¿Cuántos días de vacaciones tengo?"
 pytest tests -q
 ```
+
+En `.env` pon el puerto de `foundry server status` en `LLM_BASE_URL` y en `LOCAL_MODEL_BASE_URL`, y el id del generador en `LLM_MODEL`:
+
+```dotenv
+LLM_BASE_URL=http://127.0.0.1:<puerto>/v1        # el puerto CAMBIA en cada arranque
+LLM_API_KEY=local
+LLM_MODEL=Phi-4-mini-instruct-generic-gpu:5
+USE_LOCAL_MODEL=YES                              # juez de DeepEval
+LOCAL_MODEL_NAME=qwen2.5-14b-instruct-generic-gpu:4
+LOCAL_MODEL_BASE_URL=http://127.0.0.1:<puerto>/v1
+LOCAL_MODEL_API_KEY=local
+```
+
+No hace falta cargarlo a mano: `rag_app.py` y DeepEval leen `.env` al arrancar, y cualquier `$env:...` definido en la sesión tiene prioridad (así se cambian `PROMPT_VERSION` o `TOP_K` en directo). Las variables `LOCAL_MODEL_*` sustituyen a `deepeval set-local-model` y mandan sobre lo que ese comando guardara en `.deepeval/`.
+
+## Interfaz web y cuaderno
+
+```powershell
+python web_app.py     # http://127.0.0.1:8765 (otro puerto: $env:WEB_PORT); Ctrl+C para pararla
+```
+
+Usa el mismo `.env` que el resto de la demo y lo relee en cada petición: si Foundry Local se reinicia y cambia de puerto, basta con actualizar `.env`, sin reiniciar la web.
+
+| Pestaña | Qué hace |
+|---------|----------|
+| **Chat** | Pregunta al RAG con el prompt del sistema v1 (estricto) o v2 (creativo), cuyo texto se ve en el panel lateral («Comparar los dos prompts» los pone uno debajo del otro), y con 1 a 6 fragmentos (`TOP_K`). Cada respuesta enseña las citas, la latencia, los tokens y la similitud TF-IDF de la pregunta con cada documento, con los fragmentos que recibe el modelo en color. Las preguntas del golden set y del red teaming están a un clic. |
+| **Evaluar** | Una tarjeta por demo del guion, más la regresión del prompt v2 y la suite de calidad completa. Cada tarjeta muestra la llamada equivalente a deepeval en PowerShell (por ejemplo `$env:TOP_K="1"; deepeval test run test_rag_eval.py -k seg-ia`), el tiempo aproximado y el resultado esperado. Al lanzarla, la salida de deepeval se ve en directo. La casilla **Reiniciar Foundry Local** (activada por defecto, ≈ 1 min más) reinicia el servidor y recarga los modelos antes de evaluar: ver «Problemas conocidos» en [REPRODUCIR.md](REPRODUCIR.md). |
+| **Resultados** | Todas las ejecuciones guardadas en `runs/`. De cada una: a qué demo pertenece, la llamada a deepeval, la ruta del JSON con el resultado y del `.log` con la salida (con botón para copiarlas), un resumen (tests en verde, duración, puntuación media, juez), un mapa de calor caso × métrica y, por caso, la pregunta, la respuesta, la respuesta esperada, el contexto recuperado, cada métrica frente a su umbral y la razón del juez con su razonamiento completo. |
+
+Enlaces directos: `http://127.0.0.1:8765/#eval`, `#results` y `#results/<id>` (el id es el nombre del fichero de `runs/` sin extensión).
+
+Cada ejecución, se lance desde la web o desde el cuaderno, deja en `runs/` un `<fecha>-<demo>.json` (metadatos, resultado de pytest por test y el detalle de DeepEval) y un `<fecha>-<demo>.log` (la salida completa). La web ejecuta la misma llamada que muestra, añadiendo `--color no` y `PYTEST_ADDOPTS=-rA` para poder guardar el resultado de cada test.
+
+La web solo usa la biblioteca estándar de Python y un HTML sin dependencias externas: funciona sin conexión y no añade binarios que Smart App Control pueda bloquear.
+
+[demo.ipynb](demo.ipynb) recorre lo mismo en orden: arranca Foundry Local, carga los modelos y escribe el puerto en `.env` (`foundry_local.preparar()`), hace la prueba de humo, prueba el chat (incluidas las dos regresiones a mano) y lanza las demos, reiniciando Foundry Local antes de cada una. Está guardado **ya ejecutado**, así que sus salidas sirven de plan B. Para abrirlo en VS Code, elige el intérprete de `.venv` como kernel (`ipykernel` está en `requirements.txt`).
 
 ## Guion de la demo
 
@@ -94,7 +127,7 @@ deepeval test run test_rag_eval.py -m seguridad                                 
 
 Con modelos locales **no uses `-n 4`**: las peticiones en paralelo compiten por la misma GPU/NPU. Por la misma razón `test_rag_eval.py` evalúa las métricas de cada caso **en serie** (`run_async=False`): en paralelo, Foundry Local 0.14 se cae (`foundrylocald.exe`, excepción `0xc0000409`). Contra un endpoint en la nube, `$env:DEEPEVAL_RUN_ASYNC="1"` vuelve al modo paralelo.
 
-En este equipo la suite completa de calidad tarda **~15 min** (1-3 min por caso con el juez de 14B; la abstención, 10 s). En clase conviene lanzar en directo pocos casos escogidos y enseñar el resto ya ejecutado:
+En este equipo la suite completa de calidad tarda **~15 min** (1-3 min por caso con el juez de 14B; la abstención, 10 s). En clase conviene lanzar en directo pocos casos escogidos y enseñar el resto ya ejecutado. Son las mismas demos que las tarjetas de la pestaña **Evaluar** de la web:
 
 ```powershell
 deepeval test run test_rag_eval.py -m calidad -k "gas-km or hor-julio"                     # ~4,5 min: uno en verde y uno en rojo (abstención indebida)

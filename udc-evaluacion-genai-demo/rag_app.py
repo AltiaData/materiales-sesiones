@@ -18,6 +18,12 @@ from pathlib import Path
 
 from openai import OpenAI
 
+try:  # carga ./.env si existe; las variables ya definidas en la sesión tienen prioridad
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).parent / ".env", override=False)
+except ImportError:
+    pass
+
 DATA_DIR = Path(os.getenv("RAG_DATA_DIR", Path(__file__).parent / "data"))
 
 
@@ -98,23 +104,29 @@ class RagResult:
     output_tokens: int = 0
 
 
-def retrieve(question: str, top_k: int | None = None) -> list[str]:
-    top_k = top_k or int(os.getenv("TOP_K", "2"))
+def retrieve_scores(question: str) -> list[tuple[str, float]]:
+    """Similitud coseno de la pregunta con cada documento, de mayor a menor."""
     q = _tfidf(question)
     scores = [sum(w * d.get(g, 0.0) for g, w in q.items()) for d in _matrix]
-    best = sorted(range(len(scores)), key=scores.__getitem__)[::-1][:top_k]
-    return [f"[{_ids[i]}] {DOCS[_ids[i]]}" for i in best]
+    best = sorted(range(len(scores)), key=scores.__getitem__)[::-1]
+    return [(_ids[i], scores[i]) for i in best]
 
 
-def answer(question: str) -> RagResult:
-    contexts = retrieve(question)
+def retrieve(question: str, top_k: int | None = None) -> list[str]:
+    top_k = top_k or int(os.getenv("TOP_K", "2"))
+    return [f"[{doc_id}] {DOCS[doc_id]}" for doc_id, _ in retrieve_scores(question)[:top_k]]
+
+
+def answer(question: str, top_k: int | None = None, prompt_version: str | None = None) -> RagResult:
+    """top_k y prompt_version, si no se pasan, salen de TOP_K y PROMPT_VERSION (así los usa la suite)."""
+    contexts = retrieve(question, top_k)
     client = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ["LLM_API_KEY"])
     t0 = time.perf_counter()
     resp = client.chat.completions.create(
         model=os.environ["LLM_MODEL"],
         temperature=0,
         messages=[
-            {"role": "system", "content": PROMPTS[os.getenv("PROMPT_VERSION", "v1")]},
+            {"role": "system", "content": PROMPTS[prompt_version or os.getenv("PROMPT_VERSION", "v1")]},
             {"role": "user", "content": "CONTEXTO:\n" + "\n".join(contexts) + f"\n\nPREGUNTA: {question}"},
         ],
     )

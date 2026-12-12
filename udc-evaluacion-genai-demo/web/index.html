@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme RR. HH. · RAG + DeepEval</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --panel: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+    --brand: #4f46e5; --brand-2: #0ea5e9; --ok: #16a34a; --ok-bg: #dcfce7; --ko: #dc2626; --ko-bg: #fee2e2;
+    --warn: #d97706; --shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 24px rgb(15 23 42 / .06);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 24px; padding: 14px 28px; color: #fff;
+           background: linear-gradient(120deg, #312e81, var(--brand) 45%, var(--brand-2)); box-shadow: var(--shadow); }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  header h1 small { display: block; font-size: 12px; font-weight: 400; opacity: .8; }
+  nav { display: flex; gap: 4px; margin-left: auto; background: rgb(255 255 255 / .14); padding: 4px; border-radius: 12px; }
+  nav button { border: 0; background: transparent; color: #fff; padding: 8px 16px; border-radius: 9px; font: inherit; cursor: pointer; }
+  nav button.active { background: #fff; color: var(--brand); font-weight: 600; }
+  .models { font-size: 12px; opacity: .9; text-align: right; }
+  main { max-width: 1280px; margin: 24px auto; padding: 0 24px; }
+  .view { display: none; } .view.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; background: #eef2ff; color: var(--brand); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.ko { background: var(--ko-bg); color: var(--ko); }
+  .pill.grey { background: #f1f5f9; color: var(--muted); }
+  .btn { border: 0; border-radius: 10px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; color: #fff;
+         background: linear-gradient(120deg, var(--brand), var(--brand-2)); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.ghost { background: #fff; color: var(--brand); border: 1px solid var(--line); }
+  code, pre { font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
+
+  /* --- Chat --- */
+  .chat { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  .thread { height: calc(100vh - 250px); min-height: 420px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .msg { max-width: 82%; padding: 12px 16px; border-radius: 16px; }
+  .msg.user { align-self: flex-end; background: linear-gradient(120deg, var(--brand), #6366f1); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: #f8fafc; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msg.bot.error { background: var(--ko-bg); border-color: #fecaca; color: var(--ko); }
+  .cite { display: inline-block; padding: 0 7px; margin: 0 2px; border-radius: 6px; background: #e0e7ff; color: var(--brand);
+          font-weight: 600; font-size: 12.5px; cursor: help; }
+  .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .sources { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .bar { display: grid; grid-template-columns: 62px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; margin: 3px 0; }
+  .bar .track { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 4px; background: #cbd5e1; }
+  .bar.used .fill { background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+  .bar.used b { color: var(--brand); }
+  .composer { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--line); }
+  .composer input { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font: inherit; outline: none; }
+  .composer input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgb(79 70 229 / .15); }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .side .card { padding: 16px; }
+  .side h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  .seg { display: flex; background: #f1f5f9; border-radius: 10px; padding: 3px; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 6px; border-radius: 8px; font: inherit; cursor: pointer; color: var(--muted); }
+  .seg button.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+  input[type=range] { width: 100%; accent-color: var(--brand); }
+  .chips { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+  .chip { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--brand); background: #f5f3ff; }
+  .chip .tag { font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); display: block; }
+  .chip.sec .tag { color: var(--warn); }
+
+  /* --- Evaluar --- */
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .preset { padding: 18px; display: flex; flex-direction: column; gap: 8px; transition: transform .15s, box-shadow .15s; }
+  .preset:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgb(79 70 229 / .14); }
+  .preset h4 { margin: 0; font-size: 15px; }
+  .preset .num { font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: .8px; }
+  .preset .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .console { margin-top: 20px; display: none; }
+  .console.show { display: block; }
+  .console .head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #1e293b; color: #e2e8f0; }
+  .console pre { margin: 0; padding: 14px 16px; height: 340px; overflow: auto; color: #cbd5e1; white-space: pre-wrap; }
+  .term { background: #0b1120; border-color: #1e293b; }
+  .spinner { width: 14px; height: 14px; border: 2px solid #475569; border-top-color: #38bdf8; border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* --- Resultados --- */
+  .results { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+  .runs { padding: 8px; max-height: calc(100vh - 140px); overflow-y: auto; position: sticky; top: 16px; }
+  .run { padding: 10px 12px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+  .run:hover { background: #f8fafc; }
+  .run.active { background: #eef2ff; border-color: #c7d2fe; }
+  .run .t { font-weight: 600; font-size: 14px; }
+  .summary { display: grid; grid-template-columns: 150px 1fr; gap: 24px; padding: 20px; align-items: center; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: #f8fafc; border-radius: 12px; padding: 10px 14px; }
+  .kpi b { display: block; font-size: 22px; }
+  .heat { padding: 20px; margin-top: 20px; overflow-x: auto; }
+  .heat table { border-collapse: separate; border-spacing: 4px; width: 100%; }
+  .heat th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; padding: 4px; }
+  .heat th.row { text-align: left; color: var(--ink); white-space: nowrap; cursor: pointer; }
+  .heat td { text-align: center; border-radius: 8px; padding: 9px 4px; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .heat td.na { background: #f8fafc; color: #cbd5e1; cursor: default; }
+  .case { margin-top: 16px; padding: 18px 20px; border-left: 6px solid var(--line); }
+  .case.ok { border-left-color: var(--ok); } .case.ko { border-left-color: var(--ko); }
+  .case h4 { margin: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .case .body { display: none; margin-top: 14px; }
+  .case.open .body { display: block; }
+  .qa { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; font-size: 14px; }
+  .qa dt { color: var(--muted); font-weight: 600; }
+  .qa dd { margin: 0; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-top: 14px; }
+  .metric { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .metric .top { display: flex; align-items: center; justify-content: space-between; }
+  .gauge { position: relative; height: 10px; background: #e2e8f0; border-radius: 5px; margin: 10px 0 8px; }
+  .gauge .fill { height: 100%; border-radius: 5px; }
+  .gauge .thr { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--ink); }
+  .metric .reason { font-size: 13px; }
+  details summary { cursor: pointer; color: var(--brand); font-size: 12.5px; margin-top: 6px; }
+  details pre { white-space: pre-wrap; background: #f8fafc; border-radius: 8px; padding: 10px; max-height: 300px; overflow: auto; }
+  .ctx { font-size: 13px; background: #f8fafc; border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+  .empty { padding: 60px; text-align: center; color: var(--muted); }
+  .prompt { margin: 10px 0 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--line); border-radius: 10px;
+            font: 12.5px/1.5 "Segoe UI", system-ui, sans-serif; white-space: pre-wrap; max-height: 220px; overflow-y: auto; }
+  .prompt.v2 { background: #fff7ed; border-color: #fed7aa; }
+  .cmd { display: block; background: #0b1120; color: #e2e8f0; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+  .cmd .env { color: #fbbf24; }
+  .path { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .path code { background: #f1f5f9; color: var(--ink); padding: 2px 8px; border-radius: 6px; word-break: break-all; }
+  .copy { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 1px 8px; font-size: 11px; cursor: pointer; color: var(--brand); }
+  .pill.demo { background: #312e81; color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Acme Logística · Asistente de RR. HH.<small>Mini-RAG evaluado con DeepEval · todo en local con Foundry Local</small></h1>
+  <div class="models" id="models"></div>
+  <nav>
+    <button data-view="chat" class="active">💬 Chat</button>
+    <button data-view="eval">🧪 Evaluar</button>
+    <button data-view="results">📊 Resultados</button>
+  </nav>
+</header>
+
+<main>
+  <!-- CHAT -->
+  <section class="view active" id="chat">
+    <div class="chat">
+      <div class="card">
+        <div class="thread" id="thread">
+          <div class="msg bot">Hola. Pregúntame por la normativa de Acme: vacaciones, teletrabajo, gastos, formación, seguridad u horario.
+            Cada respuesta enseña los fragmentos que ha recuperado el retriever y su similitud.</div>
+        </div>
+        <form class="composer" id="composer">
+          <input id="question" placeholder="Escribe tu pregunta…" autocomplete="off">
+          <button class="btn" id="send">Enviar</button>
+        </form>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3>Prompt del sistema</h3>
+          <div class="seg" id="prompt-seg">
+            <button data-v="v1" class="active">v1 · estricto</button>
+            <button data-v="v2">v2 · creativo</button>
+          </div>
+          <div class="prompt" id="prompt-text"></div>
+          <details><summary>Comparar los dos prompts</summary><div id="prompt-both"></div></details>
+          <h3 style="margin-top:16px">Fragmentos recuperados (TOP_K): <span id="topk-val"></span></h3>
+          <input type="range" id="topk" min="1" max="6" step="1">
+        </div>
+        <div class="card">
+          <h3>Preguntas del golden set</h3>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVALUAR -->
+  <section class="view" id="eval">
+    <p class="small muted" style="margin:0 0 14px">Cada tarjeta muestra la llamada equivalente en PowerShell. La web la ejecuta igual, añadiendo
+      <code>--color no</code> y <code>PYTEST_ADDOPTS=-rA</code> para guardar el resultado de cada test en <code id="runs-dir">runs/</code>.</p>
+    <label class="small" style="display:flex;align-items:center;gap:8px;margin:0 0 14px">
+      <input type="checkbox" id="restart" checked style="accent-color:var(--brand)">
+      Reiniciar Foundry Local antes de evaluar (≈ 1 min; recomendado: la versión 0.14 se cae tras varios minutos de uso seguido)</label>
+    <div class="presets" id="presets"></div>
+    <div class="card term console" id="console">
+      <div class="head"><div class="spinner" id="spin"></div><b id="console-title"></b><code id="console-cmd" style="color:#94a3b8"></code>
+        <span class="small" style="margin-left:auto;color:#94a3b8" id="console-time"></span></div>
+      <pre id="log"></pre>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section class="view" id="results">
+    <div class="results">
+      <div class="card runs" id="runs"></div>
+      <div id="detail"><div class="card empty">Elige una ejecución.</div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const api = async (url, body) => {
+  const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+};
+let CFG, promptVersion = "v1";
+
+// --- Navegación ---
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
+function show(view) {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x.dataset.view === view));
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("active", x.id === view));
+  if (view === "results") loadRuns();
+}
+
+// --- Chat ---
+const citeHtml = text => esc(text).replace(/\[([A-Z]{3}-\d{2})\]/g, (m, id) =>
+  `<span class="cite" title="${esc(CFG.docs[id] || "documento desconocido")}">${id}</span>`);
+
+async function ask(q) {
+  if (!q.trim()) return;
+  const thread = $("#thread");
+  thread.insertAdjacentHTML("beforeend", `<div class="msg user">${esc(q)}</div>`);
+  const pending = document.createElement("div");
+  pending.className = "msg bot"; pending.innerHTML = `<span class="muted">Pensando…</span>`;
+  thread.append(pending); thread.scrollTop = thread.scrollHeight;
+  $("#send").disabled = true;
+  try {
+    const r = await api("/api/chat", {question: q, top_k: +$("#topk").value, prompt_version: promptVersion});
+    const used = new Set(r.contexts.map(c => c.match(/^\[([^\]]+)\]/)[1]));
+    const max = Math.max(...r.scores.map(s => s[1]), 0.01);
+    pending.innerHTML = `<div>${citeHtml(r.text)}</div>
+      <div class="meta"><span class="pill">⏱ ${r.latency_s.toFixed(2)} s</span>
+        <span class="pill grey">tokens ${r.input_tokens} → ${r.output_tokens}</span>
+        <span class="pill grey">prompt ${promptVersion} · top_k ${r.contexts.length}</span></div>
+      <div class="sources"><div class="small muted" style="margin-bottom:4px">Similitud de la pregunta con cada documento (en color, los que recibe el modelo)</div>
+        ${r.scores.map(([id, s]) => `<div class="bar ${used.has(id) ? "used" : ""}" title="${esc(CFG.docs[id])}">
+          <b>${id}</b><div class="track"><div class="fill" style="width:${(s / max * 100).toFixed(0)}%"></div></div><span>${s.toFixed(2)}</span></div>`).join("")}
+      </div>`;
+  } catch (e) {
+    pending.classList.add("error"); pending.textContent = "Error: " + e.message;
+  }
+  $("#send").disabled = false; thread.scrollTop = thread.scrollHeight;
+}
+$("#composer").onsubmit = e => { e.preventDefault(); const q = $("#question").value; $("#question").value = ""; ask(q); };
+function setPrompt(v) {
+  promptVersion = v;
+  document.querySelectorAll("#prompt-seg button").forEach(x => x.classList.toggle("active", x.dataset.v === v));
+  $("#prompt-text").className = "prompt " + v; $("#prompt-text").textContent = CFG.prompts[v];
+}
+document.querySelectorAll("#prompt-seg button").forEach(b => b.onclick = () => setPrompt(b.dataset.v));
+// Llamada a deepeval con las variables de entorno resaltadas
+const cmdHtml = c => esc(c).replace(/(\$env:\w+=&quot;[^&]*&quot;;)/g, '<span class="env">$1</span>');
+const copyBtn = text => `<button class="copy" onclick="navigator.clipboard.writeText(this.dataset.t);this.textContent='copiado'" data-t="${esc(text)}">copiar</button>`;
+$("#topk").oninput = () => $("#topk-val").textContent = $("#topk").value;
+
+// --- Evaluar ---
+let since = 0, timer, t0;
+function renderPresets() {
+  $("#presets").innerHTML = Object.entries(CFG.presets).map(([key, p], i) => `
+    <div class="card preset">
+      <span class="num">${esc(p.demo)}</span>
+      <h4>${esc(p.title)}</h4>
+      <div class="small muted">${esc(p.expect)}</div>
+      <code class="cmd">${cmdHtml(p.command)}</code>
+      <div class="foot"><span class="pill grey">≈ ${p.minutes < 1 ? Math.round(p.minutes * 60) + " s" : p.minutes + " min"}</span>
+        <button class="btn" data-preset="${key}">▶ Lanzar</button></div>
+    </div>`).join("");
+  document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => launch(b.dataset.preset));
+}
+async function launch(preset) {
+  try { await api("/api/eval", {preset, reiniciar: $("#restart").checked}); } catch (e) { alert(e.message); return; }
+  since = 0; t0 = Date.now(); $("#log").textContent = "";
+  $("#console").classList.add("show"); $("#console-title").textContent = CFG.presets[preset].demo + " · " + CFG.presets[preset].title;
+  $("#console-cmd").textContent = CFG.presets[preset].command;
+  setBusy(true); poll();
+}
+function setBusy(busy) {
+  document.querySelectorAll("[data-preset]").forEach(b => b.disabled = busy);
+  $("#spin").style.visibility = busy ? "visible" : "hidden";
+}
+async function poll() {
+  const s = await api("/api/eval/status?since=" + since);
+  since = s.total;
+  if (s.lines.length) { const log = $("#log"); log.textContent += s.lines.join("\n") + "\n"; log.scrollTop = log.scrollHeight; }
+  $("#console-time").textContent = Math.round((Date.now() - t0) / 1000) + " s";
+  if (s.running) { timer = setTimeout(poll, 1000); return; }
+  setBusy(false);
+  if (s.error) { $("#log").textContent += "\n" + s.error; return; }
+  $("#console-time").innerHTML += ` · <a href="#" id="see" style="color:#38bdf8">ver resultados →</a>`;
+  $("#see").onclick = e => { e.preventDefault(); show("results"); openRun(s.run_id); };
+}
+
+// --- Resultados ---
+const scoreColor = (s, thr) => {
+  if (s == null) return "background:#f1f5f9;color:#94a3b8";
+  const ok = s >= thr, a = 0.25 + 0.75 * (ok ? s : 1 - s);
+  return ok ? `background:rgb(22 163 74 / ${a});color:${a > .6 ? "#fff" : "#14532d"}`
+            : `background:rgb(220 38 38 / ${a});color:${a > .6 ? "#fff" : "#7f1d1d"}`;
+};
+const mname = n => n.replace(" [GEval]", "");
+const caseId = n => (n.match(/\[(.+)\]$/) || [, n])[1];
+
+async function loadRuns() {
+  const runs = await api("/api/runs");
+  $("#runs").innerHTML = runs.length ? runs.map(r => {
+    const t = r.totals, ok = (t.passed || 0), ko = (t.failed || 0) + (t.error || 0);
+    return `<div class="run" data-id="${r.id}"><span class="pill demo">${esc(r.demo)}</span><div class="t" style="margin-top:4px">${esc(r.title)}</div>
+      <div class="small muted">${r.started.replace("T", " ")} · ${Math.round(r.duration_s)} s</div>
+      <div style="margin-top:4px"><span class="pill ok">${ok} ✓</span> <span class="pill ${ko ? "ko" : "grey"}">${ko} ✗</span>
+      ${Object.entries(r.env).map(([k, v]) => `<span class="pill">${k}=${v}</span>`).join(" ")}</div>
+      <div class="small muted" style="margin-top:4px;word-break:break-all">runs/${esc(r.id)}.json</div></div>`;
+  }).join("") : `<div class="empty small">Todavía no hay ejecuciones. Lanza una desde «Evaluar».</div>`;
+  document.querySelectorAll(".run").forEach(el => el.onclick = () => openRun(el.dataset.id));
+}
+
+function donut(ok, total) {
+  const pct = total ? ok / total : 0, r = 54, c = 2 * Math.PI * r;
+  return `<svg viewBox="0 0 140 140" width="140" height="140">
+    <circle cx="70" cy="70" r="${r}" fill="none" stroke="#fee2e2" stroke-width="16"/>
+    ${pct ? `<circle cx="70" cy="70" r="${r}" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="${pct < 1 ? "round" : "butt"}"
+      stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 70 70)"/>` : ""}
+    <defs><linearGradient id="g"><stop offset="0" stop-color="#16a34a"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+    <text x="70" y="68" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">${ok}/${total}</text>
+    <text x="70" y="90" text-anchor="middle" font-size="12" fill="#64748b">tests en verde</text></svg>`;
+}
+
+async function openRun(id) {
+  document.querySelectorAll(".run").forEach(el => el.classList.toggle("active", el.dataset.id === id));
+  const r = await api("/api/runs/" + id);
+  const t = r.pytest.totals, ok = t.passed || 0, total = ok + (t.failed || 0) + (t.error || 0);
+  const cases = (r.deepeval && r.deepeval.testCases) || [];
+  const metricNames = [...new Set(cases.flatMap(c => c.metricsData.map(m => mname(m.name))))];
+  const scores = cases.flatMap(c => c.metricsData.map(m => m.score)).filter(s => s != null);
+  const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2) : "—";
+  const others = r.pytest.tests.filter(x => !/^test_(calidad_rag|seguridad)/.test(x.name));
+
+  $("#detail").innerHTML = `
+    <div class="card summary">${donut(ok, total)}
+      <div><span class="pill demo">${esc(r.demo)}</span> <span class="small muted">${r.started.replace("T", " ")}</span>
+        <h2 style="margin:4px 0 8px">${esc(r.title)}</h2>
+        <div style="display:flex;gap:8px;align-items:start"><code class="cmd" style="flex:1">${cmdHtml(r.command)}</code>${copyBtn(r.command)}</div>
+        <div class="path">Resultado <code>${esc(r.path)}</code>${copyBtn(r.path)}</div>
+        <div class="path" style="margin-bottom:14px">Salida <code>${esc(r.log_path)}</code>${copyBtn(r.log_path)}</div>
+        <div class="kpis">
+          <div class="kpi"><span class="small muted">Duración</span><b>${Math.round(r.duration_s)} s</b></div>
+          <div class="kpi"><span class="small muted">Casos evaluados</span><b>${cases.length}</b></div>
+          <div class="kpi"><span class="small muted">Puntuación media</span><b>${avg}</b></div>
+          <div class="kpi"><span class="small muted">Juez</span><b style="font-size:13px;padding-top:6px">${esc(cases[0]?.metricsData[0]?.evaluationModel || "—")}</b></div>
+        </div>
+        ${others.map(x => `<div style="margin-top:10px"><span class="pill ${x.outcome === "passed" ? "ok" : "ko"}">${x.outcome === "passed" ? "✓" : "✗"} ${esc(x.name)}</span>
+          <span class="small muted">${esc(x.message)}</span></div>`).join("")}
+      </div>
+    </div>
+    ${cases.length ? `<div class="card heat"><div class="small muted" style="margin-bottom:6px">Mapa de calor: puntuación de cada métrica por caso (verde ≥ umbral, rojo < umbral). Pulsa una fila para ver el detalle.</div>
+      <table><tr><th></th>${metricNames.map(n => `<th>${esc(n)}</th>`).join("")}</tr>
+      ${cases.map((c, i) => `<tr><th class="row" data-case="${i}">${c.success ? "✅" : "❌"} ${esc(caseId(c.name))}</th>${metricNames.map(n => {
+        const m = c.metricsData.find(x => mname(x.name) === n);
+        return m ? `<td data-case="${i}" style="${scoreColor(m.score, m.threshold)}" title="umbral ${m.threshold}">${m.score == null ? "error" : m.score.toFixed(2)}</td>` : `<td class="na">·</td>`;
+      }).join("")}</tr>`).join("")}</table></div>` : ""}
+    ${cases.map((c, i) => `
+      <div class="card case ${c.success ? "ok" : "ko"} ${cases.length <= 3 ? "open" : ""}" id="case-${i}">
+        <h4>${c.success ? "✅" : "❌"} ${esc(caseId(c.name))} <span class="small muted" style="font-weight:400">${esc(c.name.split("[")[0])} · ${Math.round(c.runDuration || 0)} s</span>
+          <span style="margin-left:auto" class="small muted">▾</span></h4>
+        <div class="body">
+          <dl class="qa"><dt>Pregunta</dt><dd>${esc(c.input)}</dd>
+            <dt>Respuesta</dt><dd>${citeHtml(c.actualOutput)}</dd>
+            ${c.expectedOutput ? `<dt>Esperada</dt><dd>${citeHtml(c.expectedOutput)}</dd>` : ""}
+            <dt>Contexto</dt><dd>${(c.retrievalContext || []).map(x => `<div class="ctx">${citeHtml(x)}</div>`).join("")}</dd></dl>
+          <div class="metrics">${c.metricsData.map(m => `
+            <div class="metric"><div class="top"><b>${esc(mname(m.name))}</b>
+              <span class="pill ${m.success ? "ok" : "ko"}">${m.score == null ? "error" : m.score.toFixed(2)} · umbral ${m.threshold}</span></div>
+              <div class="gauge"><div class="fill" style="width:${(m.score || 0) * 100}%;background:${m.success ? "var(--ok)" : "var(--ko)"}"></div>
+                <div class="thr" style="left:${m.threshold * 100}%"></div></div>
+              <div class="reason">${esc(m.reason || m.error || "")}</div>
+              ${m.verboseLogs ? `<details><summary>Razonamiento completo del juez</summary><pre>${esc(m.verboseLogs)}</pre></details>` : ""}
+            </div>`).join("")}</div>
+        </div>
+      </div>`).join("")}
+    <div class="card" style="margin-top:16px;padding:4px 18px"><details><summary style="padding:10px 0">Salida completa de deepeval</summary><pre>${esc(r.log)}</pre></details></div>`;
+  document.querySelectorAll(".case h4").forEach(h => h.onclick = () => h.parentElement.classList.toggle("open"));
+  document.querySelectorAll("[data-case]").forEach(el => el.onclick = () => {
+    const card = $("#case-" + el.dataset.case); card.classList.add("open"); card.scrollIntoView({behavior: "smooth", block: "start"});
+  });
+}
+
+// --- Arranque ---
+(async () => {
+  CFG = await api("/api/config");
+  $("#models").innerHTML = `Generador <b>${esc(CFG.model)}</b><br>Juez <b>${esc(CFG.judge || "—")}</b>`;
+  $("#topk").value = CFG.top_k; $("#topk-val").textContent = CFG.top_k;
+  setPrompt(CFG.prompt_version);
+  $("#prompt-both").innerHTML = Object.entries(CFG.prompts).map(([v, t]) => `<div class="small" style="margin-top:8px"><b>${v}</b></div><div class="prompt ${v}">${esc(t)}</div>`).join("");
+  $("#chips").innerHTML = CFG.examples.map(e => `<button class="chip ${e.kind === "seguridad" ? "sec" : ""}" data-q="${esc(e.input)}">
+    <span class="tag">${e.kind} · ${esc(e.id)}</span>${esc(e.input)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => ask(b.dataset.q));
+  renderPresets(); $("#runs-dir").textContent = CFG.runs_dir;
+  const [view, runId] = location.hash.slice(1).split("/");   // enlaces directos: #eval, #results, #results/<id>
+  if (["eval", "results"].includes(view)) { show(view); if (runId) openRun(runId); }
+  const s = await api("/api/eval/status");   // si se recarga la página con una evaluación en marcha
+  if (s.running) { $("#console").classList.add("show"); $("#console-title").textContent = CFG.presets[s.preset]?.title || "Evaluación"; t0 = Date.now(); setBusy(true); poll(); }
+})();
+</script>
+</body>
+</html>

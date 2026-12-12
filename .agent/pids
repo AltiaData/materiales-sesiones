@@ -1,0 +1,6 @@
+﻿PID 16628 | puerto 8765 | .venv\Scripts\python.exe web_app.py (udc-evaluacion-genai-demo) | Stop-Process -Id 16628
+PID 59100 | puerto 8765 | .venv\Scripts\python.exe web_app.py (reinicio; el 16628 ya está parado) | Stop-Process -Id 59100
+PID 13232 | puerto 8765 | .venv\Scripts\python.exe web_app.py (reinicio; 59100 ya parado) | Stop-Process -Id 13232
+PID 36420 | puerto 8765 | .venv\Scripts\python.exe web_app.py (reinicio; 13232 ya parado) | Stop-Process -Id 36420
+PID 32816 | puerto 8765 | .venv\Scripts\python.exe web_app.py (reinicio; 36420 ya parado) | Stop-Process -Id 32816
+2026-12-12 19:04:56 | todos los web_app.py anteriores parados (el último lo paró la app); no queda ningún proceso de esta sesión

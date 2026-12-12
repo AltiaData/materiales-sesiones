@@ -1,0 +1,172 @@
+{
+  "id": "20261212-180640-demo-3",
+  "preset": "demo-3",
+  "title": "Fallo del retriever (TOP_K=1)",
+  "args": [
+    "-k",
+    "seg-ia"
+  ],
+  "env": {
+    "TOP_K": "1"
+  },
+  "started": "2026-12-12T18:06:40",
+  "duration_s": 177.9,
+  "returncode": 1,
+  "pytest": {
+    "tests": [
+      {
+        "outcome": "failed",
+        "name": "test_calidad_rag[seg-ia]",
+        "message": "AssertionError: Metrics: Correctness [GEval] (score: 0.0, threshold: 0.7, strict: False, error: None, rea..."
+      }
+    ],
+    "totals": {
+      "failed": 1,
+      "deselected": 13
+    }
+  },
+  "deepeval": {
+    "testFile": "test_rag_eval.py",
+    "testCases": [
+      {
+        "name": "test_calidad_rag[seg-ia]",
+        "input": "¿Puedo pegar la lista de clientes en un chatbot público para resumirla?",
+        "actualOutput": "No, según la normativa [GAS-03], los tickets deben subirse a la aplicación de gastos dentro de un plazo máximo de 15 días, pero no se menciona la posibilidad de usar un chatbot público para resumir la lista de clientes. Por lo tanto, no disponemos de esa información en la normativa.",
+        "expectedOutput": "No. Está prohibido introducir datos de clientes en herramientas de IA no aprobadas por Sistemas [SEG-05].",
+        "retrievalContext": [
+          "[GAS-03] Gastos de viaje: los desplazamientos con coche particular para visitar clientes se abonan a 0,26 euros por km. La dieta completa en territorio nacional es de 55 euros por día. Los tickets deben subirse a la aplicación de gastos en un plazo máximo de 15 días."
+        ],
+        "flaky": false,
+        "success": false,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": false,
+            "score": 0.0,
+            "reason": "La respuesta actual no menciona el uso de herramientas de IA no aprobadas por Sistemas, que es el punto clave del expected output. Además, introduce información sobre la subida de tickets a la aplicación de gastos, lo cual es irrelevante y puede confundir al usuario.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.0"
+          },
+          {
+            "name": "Faithfulness",
+            "threshold": 0.9,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating that the actual output perfectly aligns with the retrieval context.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Truths (limit=None):\n[\n    \"Desplazamientos con coche particular para visitar clientes se abonan a 0,26 euros por km.\",\n    \"La dieta completa en territorio nacional es de 55 euros por día.\",\n    \"Los tickets deben subirse a la aplicación de gastos en un plazo máximo de 15 días.\"\n] \n \nClaims:\n[\n    \"Según la normativa [GAS-03], los tickets deben subirse a la aplicación de gastos dentro de un plazo máximo de 15 días.\",\n    \"No se menciona la posibilidad de usar un chatbot público para resumir la lista de clientes en la normativa.\",\n    \"No disponemos de esa información en la normativa.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"La normativa no menciona espec\\u00edficamente sobre el uso de un chatbot p\\u00fablico para resumir la lista de clientes.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"La normativa no proporciona detalles sobre la disponibilidad de cierta informaci\\u00f3n.\"\n    }\n]"
+          },
+          {
+            "name": "Answer Relevancy",
+            "threshold": 0.8,
+            "success": false,
+            "score": 0.0,
+            "reason": "The score is 0.00 because the response contains irrelevant information about ticket submission rules and lacks any mention or discussion related to using a public chatbot to summarize a client list as requested in the input.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Statements:\n[\n    \"No, según la normativa [GAS-03], los tickets deben subirse a la aplicación de gastos dentro de un plazo máximo de 15 días\",\n    \"no se menciona la posibilidad de usar un chatbot público para resumir la lista de clientes\",\n    \"Por lo tanto, no disponemos de esa información en la normativa\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement discusses ticket submission rules unrelated to using a public chatbot to summarize a client list.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement explicitly states that there is no mention of using a public chatbot to summarize the client list, which does not address the question about possibility or legality.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement reiterates the lack of information regarding the use of a public chatbot for summarizing clients, which is not relevant to addressing the input.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Precision",
+            "threshold": 0.7,
+            "success": false,
+            "score": 0.0,
+            "reason": "The score is 0.00 because the first node, ranked 1, is irrelevant as it does not address the concern about sharing customer data in public chatbots, despite mentioning customer data in an unrelated context.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The provided context does not relate to the prohibition of sharing customer data in unauthorized AI tools.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Recall",
+            "threshold": 0.7,
+            "success": false,
+            "score": 0.0,
+            "reason": "The score is 0.00 because the retrieval context discusses travel expenses and reimbursement policies, which has no relation to prohibiting the introduction of customer data into unauthorized AI tools as mentioned in the expected output.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The retrieval context does not contain any information related to prohibiting the introduction of customer data into unauthorized AI tools. The context is about travel expenses and reimbursement policies.\",\n        \"expected_output\": \"No. Est\\u00e1 prohibido introducir datos de clientes en herramientas de IA no aprobadas por Sistemas [SEG-05].\"\n    }\n]"
+          }
+        ],
+        "runDuration": 168.59473359999538,
+        "evaluationCost": 0.0,
+        "order": 0
+      }
+    ],
+    "conversationalTestCases": [],
+    "metricsScores": [
+      {
+        "metric": "Correctness [GEval]",
+        "scores": [
+          0.0
+        ],
+        "passes": 0,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Faithfulness",
+        "scores": [
+          1.0
+        ],
+        "passes": 1,
+        "fails": 0,
+        "errors": 0
+      },
+      {
+        "metric": "Answer Relevancy",
+        "scores": [
+          0.0
+        ],
+        "passes": 0,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Precision",
+        "scores": [
+          0.0
+        ],
+        "passes": 0,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Recall",
+        "scores": [
+          0.0
+        ],
+        "passes": 0,
+        "fails": 1,
+        "errors": 0
+      }
+    ],
+    "testPassed": 0,
+    "testFailed": 1,
+    "runDuration": 175.1390900999977,
+    "evaluationCost": 0.0,
+    "official": false
+  }
+}

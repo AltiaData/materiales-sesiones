@@ -1,5 +1,6 @@
 """Suite de evaluación ejecutable con:  deepeval test run test_rag_eval.py
-El juez (LLM-as-a-judge) se configura una vez con `deepeval set-local-model ...` (Foundry Local)
+También se lanza desde la web (python web_app.py, pestaña Evaluar) y desde demo.ipynb.
+El juez (LLM-as-a-judge) se configura en .env con USE_LOCAL_MODEL y LOCAL_MODEL_* (Foundry Local)
 o con `deepeval set-azure-openai ...` (nube). Ver README.
 """
 import json
