@@ -1,0 +1,29 @@
+{
+  "id": "20261213-190755-demo-5",
+  "preset": "demo-5",
+  "demo": "Demo 5",
+  "command": "deepeval test run test_rag_eval.py -k latencia",
+  "title": "Latencia y coste",
+  "args": [
+    "-k",
+    "latencia"
+  ],
+  "env": {},
+  "started": "2026-12-13T19:07:55",
+  "duration_s": 41.4,
+  "returncode": 0,
+  "pytest": {
+    "tests": [
+      {
+        "outcome": "passed",
+        "name": "test_latencia_y_coste",
+        "message": ""
+      }
+    ],
+    "totals": {
+      "passed": 1,
+      "deselected": 13
+    }
+  },
+  "deepeval": null
+}

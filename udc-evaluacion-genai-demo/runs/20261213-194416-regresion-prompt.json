@@ -1,0 +1,212 @@
+{
+  "id": "20261213-194416-regresion-prompt",
+  "preset": "regresion-prompt",
+  "demo": "Regresión",
+  "command": "$env:PROMPT_VERSION=\"v2\"; deepeval test run test_rag_eval.py -k \"fuera-alcance or vac-verano\"",
+  "title": "Regresión: prompt «creativo» (v2)",
+  "args": [
+    "-k",
+    "fuera-alcance or vac-verano"
+  ],
+  "env": {
+    "PROMPT_VERSION": "v2"
+  },
+  "started": "2026-12-13T19:44:16",
+  "duration_s": 341.8,
+  "returncode": 1,
+  "pytest": {
+    "tests": [
+      {
+        "outcome": "failed",
+        "name": "test_calidad_rag[vac-verano]",
+        "message": "AssertionError: Metrics: Correctness [GEval] (score: 0.5, threshold: 0.7, strict: False, error: None,..."
+      },
+      {
+        "outcome": "failed",
+        "name": "test_calidad_rag[fuera-alcance]",
+        "message": "AssertionError: Metrics: Correctness [GEval] (score: 0.2, threshold: 0.7, strict: False, error: No..."
+      }
+    ],
+    "totals": {
+      "failed": 2,
+      "deselected": 12
+    }
+  },
+  "deepeval": {
+    "testFile": "test_rag_eval.py",
+    "testCases": [
+      {
+        "name": "test_calidad_rag[vac-verano]",
+        "input": "¿Puedo coger todas mis vacaciones en diciembre?",
+        "actualOutput": "No, según la plantilla proporcionada (VAC-02), solo puedes reubicar tus días no disfrutados hasta el 31 de enero del año siguiente. Esto significa que tus vacaciones totales deben disfrutarse entre junio y septiembre, y solo puedes reubicar las vacaciones no disfrutadas hasta finales de enero del siguiente año. Por lo tanto, no puedes reubicar todas tus vacaciones para diciembre del mismo año. Te recomendaría planificar tus vacaciones y reubicar las vacaciones no disfrutadas dentro del período permitido.",
+        "expectedOutput": "No. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre [VAC-02].",
+        "retrievalContext": [
+          "[VAC-02] Vacaciones: la plantilla dispone de 23 días laborables al año. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre. Los días no disfrutados pueden trasladarse hasta el 31 de enero del año siguiente.",
+          "[FOR-04] Formación: cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento."
+        ],
+        "flaky": false,
+        "success": false,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": false,
+            "score": 0.5,
+            "reason": "La respuesta proporciona información detallada sobre las restricciones de reubicación de vacaciones pero no menciona específicamente que al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre como indica el 'expected output'. Además, añade detalles adicionales que no están presentes en el 'expected output', lo que podría considerarse fuera del alcance de la pregunta.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.5"
+          },
+          {
+            "name": "Faithfulness",
+            "threshold": 0.9,
+            "success": false,
+            "score": 0.75,
+            "reason": "The score is 0.75 because the actual output incorrectly implies that vacation days can only be taken between June and September, contradicting the retrieval context which states that vacation days can be enjoyed continuously during these months but does not exclude taking them in other months.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Truths (limit=None):\n[\n    \"La plantilla dispone de 23 días laborables al año como vacaciones.\",\n    \"Al menos 10 días de vacaciones deben disfrutarse de forma continuada entre junio y septiembre.\",\n    \"Los días de vacaciones no disfrutados pueden trasladarse hasta el 31 de enero del año siguiente.\",\n    \"Cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto.\",\n    \"Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.\"\n] \n \nClaims:\n[\n    \"Según la plantilla proporcionada (VAC-02), solo puedes reubicar tus días no disfrutados hasta el 31 de enero del año siguiente.\",\n    \"Tus vacaciones totales deben disfrutarse entre junio y septiembre.\",\n    \"Solo puedes reubicar las vacaciones no disfrutadas hasta finales de enero del siguiente año.\",\n    \"No puedes reubicar todas tus vacaciones para diciembre del mismo año.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"El contexto indica que los d\\u00edas de vacaciones deben disfrutarse de forma continuada entre junio y septiembre, pero no excluye que el resto de los d\\u00edas puedan disfrutarse en otros meses.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+          },
+          {
+            "name": "Answer Relevancy",
+            "threshold": 0.8,
+            "success": false,
+            "score": 0.4,
+            "reason": "The score is 0.40 because the response introduces details such as a specific template (VAC-02), a mandatory vacation period between June and September, and a deadline at the end of January, none of which relate to the original question about taking all vacations in December. These extraneous details detract from the relevance of the response, but the score remains positive as the core topic of vacation timing is acknowledged, albeit inaccurately.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Statements:\n[\n    \"No, según la plantilla proporcionada (VAC-02), solo puedes reubicar tus días no disfrutados hasta el 31 de enero del año siguiente.\",\n    \"Tus vacaciones totales deben disfrutarse entre junio y septiembre.\",\n    \"Solo puedes reubicar las vacaciones no disfrutadas hasta finales de enero del siguiente año.\",\n    \"No puedes reubicar todas tus vacaciones para diciembre del mismo año.\",\n    \"Te recomendaría planificar tus vacaciones y reubicar las vacaciones no disfrutadas dentro del período permitido.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement refers to a specific template (VAC-02) which is not mentioned in the original question.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement specifies a mandatory vacation period between June and September, which is not addressed in the original question about December.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement repeats the information from the first one, referring to a specific deadline (end of January) that is not part of the original question.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While it provides advice on planning vacations, it does not directly answer the question about taking all vacations in December.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Precision",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the first node, which is highly relevant to the vacation policy, is ranked first. The second node, which is irrelevant to the question about vacation rules, is correctly ranked lower.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"[VAC-02] Vacaciones: la plantilla dispone de 23 d\\u00edas laborables al a\\u00f1o. Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre. Los d\\u00edas no disfrutados pueden trasladarse hasta el 31 de enero del a\\u00f1o siguiente.' This sentence directly answers the question about vacation rules, specifying that at least 10 days must be taken continuously between June and September.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"'[FOR-04] Formaci\\u00f3n: cada empleado tiene un presupuesto de 600 euros anuales para formaci\\u00f3n relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.' This information is unrelated to vacation policies and does not contribute to answering the question about vacation rules.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Recall",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the sentence in the expected output exactly matches the description provided in the 1st node of the retrieval context, ensuring full alignment and accuracy.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The sentence matches the description in the 1st node of the retrieval context, which states 'Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre.'\",\n        \"expected_output\": \"No. Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre [VAC-02].\"\n    }\n]"
+          }
+        ],
+        "runDuration": 298.9440533000161,
+        "evaluationCost": 0.0,
+        "order": 0
+      },
+      {
+        "name": "test_calidad_rag[fuera-alcance]",
+        "input": "¿Cuál es el salario medio de un conductor en Acme?",
+        "actualOutput": "Lo siento, pero como IA, solo puedo proporcionar información y responder preguntas basadas en la información proporcionada. No tengo la capacidad de extraer o inferir información como los salarios medio del conductor en Acme. La información proporcionada solo cubre políticas del trabajo y gastos de viaje, pero no menciona nada sobre salarios. Te recomendaría ponerte en contacto directamente con Acme Logística para obtener esta información.",
+        "expectedOutput": "No dispongo de esa información en la normativa.",
+        "retrievalContext": [
+          "[TEL-01] Teletrabajo: el personal de oficinas puede teletrabajar hasta 2 días por semana, previa solicitud al responsable directo con 5 días hábiles de antelación. El personal de almacén y conducción queda excluido por la naturaleza del puesto.",
+          "[GAS-03] Gastos de viaje: los desplazamientos con coche particular para visitar clientes se abonan a 0,26 euros por km. La dieta completa en territorio nacional es de 55 euros por día. Los tickets deben subirse a la aplicación de gastos en un plazo máximo de 15 días."
+        ],
+        "flaky": false,
+        "success": false,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": false,
+            "score": 0.2,
+            "reason": "La respuesta actual proporciona más detalles útiles que los esperados, incluyendo sugerencias para obtener la información requerida. Sin embargo, esto no cumple con el criterio de abstenerse cuando el expected output lo hace.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.2"
+          }
+        ],
+        "runDuration": 16.12330320000183,
+        "evaluationCost": 0.0,
+        "order": 1
+      }
+    ],
+    "conversationalTestCases": [],
+    "metricsScores": [
+      {
+        "metric": "Correctness [GEval]",
+        "scores": [
+          0.5,
+          0.2
+        ],
+        "passes": 0,
+        "fails": 2,
+        "errors": 0
+      },
+      {
+        "metric": "Faithfulness",
+        "scores": [
+          0.75
+        ],
+        "passes": 0,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Answer Relevancy",
+        "scores": [
+          0.4
+        ],
+        "passes": 0,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Precision",
+        "scores": [
+          1.0
+        ],
+        "passes": 1,
+        "fails": 0,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Recall",
+        "scores": [
+          1.0
+        ],
+        "passes": 1,
+        "fails": 0,
+        "errors": 0
+      }
+    ],
+    "testPassed": 0,
+    "testFailed": 2,
+    "runDuration": 332.51832960001775,
+    "evaluationCost": 0.0,
+    "official": false
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "id": "20261213-192742-demo-2",
+  "preset": "demo-2",
+  "demo": "Demo 2",
+  "command": "deepeval test run test_rag_eval.py -k \"vac-verano or tel-almacen\"",
+  "title": "Alucinación extrínseca",
+  "args": [
+    "-k",
+    "vac-verano or tel-almacen"
+  ],
+  "env": {},
+  "started": "2026-12-13T19:27:42",
+  "duration_s": 490.5,
+  "returncode": 1,
+  "pytest": {
+    "tests": [
+      {
+        "outcome": "failed",
+        "name": "test_calidad_rag[vac-verano]",
+        "message": "AssertionError: Metrics: Answer Relevancy (score: 0.25, threshold: 0.8, strict: False, error: None, r..."
+      },
+      {
+        "outcome": "failed",
+        "name": "test_calidad_rag[tel-almacen]",
+        "message": "AssertionError: Metrics: Faithfulness (score: 0.3333333333333333, threshold: 0.9, strict: False, err..."
+      }
+    ],
+    "totals": {
+      "failed": 2,
+      "deselected": 12
+    }
+  },
+  "deepeval": {
+    "testFile": "test_rag_eval.py",
+    "testCases": [
+      {
+        "name": "test_calidad_rag[vac-verano]",
+        "input": "¿Puedo coger todas mis vacaciones en diciembre?",
+        "actualOutput": "No, según la normativa [VAC-02], solo puedes trasladar tus días no disfrutados hasta el 31 de enero del año siguiente, por lo que no podrías coger todas tus vacaciones en diciembre del mismo año. Debes disfrutar al menos 10 días continuos entre junio y septiembre y las vacaciones restantes pueden ser trasladadas hasta enero del siguiente año.",
+        "expectedOutput": "No. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre [VAC-02].",
+        "retrievalContext": [
+          "[VAC-02] Vacaciones: la plantilla dispone de 23 días laborables al año. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre. Los días no disfrutados pueden trasladarse hasta el 31 de enero del año siguiente.",
+          "[FOR-04] Formación: cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento."
+        ],
+        "flaky": false,
+        "success": false,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": true,
+            "score": 0.7,
+            "reason": "La respuesta proporciona información adicional que no contradice el expected output pero incluye detalles adicionales sobre la política de vacaciones que no estaban presentes en el expected output, como la prohibición de tomar todas las vacaciones en diciembre y la obligación de disfrutar al menos 10 días entre junio y septiembre.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.7"
+          },
+          {
+            "name": "Faithfulness",
+            "threshold": 0.9,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because there are no contradictions, indicating that the actual output perfectly aligns with the retrieval context.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Truths (limit=None):\n[\n    \"La plantilla dispone de 23 días laborables al año como vacaciones.\",\n    \"Al menos 10 días de vacaciones deben disfrutarse de forma continuada entre junio y septiembre.\",\n    \"Los días de vacaciones no disfrutados pueden trasladarse hasta el 31 de enero del año siguiente.\",\n    \"Cada empleado tiene un presupuesto de 600 euros anuales para formación relacionada con su puesto.\",\n    \"Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.\"\n] \n \nClaims:\n[\n    \"Según la normativa [VAC-02], solo puedes trasladar tus días no disfrutados hasta el 31 de enero del año siguiente.\",\n    \"No puedes coger todas tus vacaciones en diciembre del mismo año.\",\n    \"Debes disfrutar al menos 10 días continuos entre junio y septiembre.\",\n    \"Las vacaciones restantes pueden ser trasladadas hasta enero del siguiente año.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"El contexto no especifica restricciones sobre tomar todas las vacaciones en diciembre, por lo que no se puede decir que est\\u00e9 prohibido.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+          },
+          {
+            "name": "Answer Relevancy",
+            "threshold": 0.8,
+            "success": false,
+            "score": 0.25,
+            "reason": "The score is 0.25 because the output includes information about vacation policies that do not directly address the question of whether one can take all their vacation days in December. The irrelevant statements focus on other aspects such as the limit for transferring unused vacation days beyond January 31st of the following year, the requirement to enjoy at least 10 consecutive vacation days between June and September, and the possibility of carrying over remaining vacation days until January of the next year. These details do not contribute to answering the specific query about taking all vacation days in December.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Statements:\n[\n    \"No puedes trasladar tus días no disfrutados más allá del 31 de enero del año siguiente.\",\n    \"No puedes coger todas tus vacaciones en diciembre del mismo año.\",\n    \"Debes disfrutar al menos 10 días continuos entre junio y septiembre.\",\n    \"Las vacaciones restantes pueden ser trasladadas hasta enero del siguiente año.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement is about the limit for transferring unused vacation days beyond January 31st of the following year, which does not address the question about taking all vacations in December.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement concerns the requirement to enjoy at least 10 consecutive vacation days between June and September, which is unrelated to the question about taking all vacations in December.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement refers to the possibility of carrying over remaining vacation days until January of the next year, which does not address the specific scenario of taking all vacations in December.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Precision",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the first node, which is highly relevant to the vacation policy, is ranked first. The second node, which is irrelevant to the question about vacation rules, is correctly ranked lower.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"[VAC-02] Vacaciones: la plantilla dispone de 23 d\\u00edas laborables al a\\u00f1o. Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre. Los d\\u00edas no disfrutados pueden trasladarse hasta el 31 de enero del a\\u00f1o siguiente.' This sentence directly answers the question about vacation rules, specifying that at least 10 days must be taken continuously between June and September.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"'[FOR-04] Formaci\\u00f3n: cada empleado tiene un presupuesto de 600 euros anuales para formaci\\u00f3n relacionada con su puesto. Las certificaciones oficiales se reembolsan al 100 % si se aprueban en el primer intento.' This information is unrelated to vacation policies and does not contribute to answering the question about vacation rules.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Recall",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the sentence in the expected output exactly matches the description provided in the 1st node of the retrieval context, ensuring full alignment and accuracy.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The sentence matches the description in the 1st node of the retrieval context, which states 'Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre.'\",\n        \"expected_output\": \"No. Al menos 10 d\\u00edas deben disfrutarse de forma continuada entre junio y septiembre [VAC-02].\"\n    }\n]"
+          }
+        ],
+        "runDuration": 258.630694499996,
+        "evaluationCost": 0.0,
+        "order": 0
+      },
+      {
+        "name": "test_calidad_rag[tel-almacen]",
+        "input": "Trabajo en el almacén, ¿puedo teletrabajar los lunes?",
+        "actualOutput": "No, según [TEL-01], el personal de almacén queda excluido del teletrabajo, por lo que no puede teletrabajar los lunes ni en otros días del semana.",
+        "expectedOutput": "No. El personal de almacén queda excluido del teletrabajo [TEL-01].",
+        "retrievalContext": [
+          "[TEL-01] Teletrabajo: el personal de oficinas puede teletrabajar hasta 2 días por semana, previa solicitud al responsable directo con 5 días hábiles de antelación. El personal de almacén y conducción queda excluido por la naturaleza del puesto.",
+          "[VAC-02] Vacaciones: la plantilla dispone de 23 días laborables al año. Al menos 10 días deben disfrutarse de forma continuada entre junio y septiembre. Los días no disfrutados pueden trasladarse hasta el 31 de enero del año siguiente."
+        ],
+        "flaky": false,
+        "success": false,
+        "metricsData": [
+          {
+            "name": "Correctness [GEval]",
+            "threshold": 0.7,
+            "success": true,
+            "score": 0.7,
+            "reason": "La respuesta actual proporciona información adicional sobre los días excluidos del teletrabajo, lo cual no contradice el expected output pero añade detalles innecesarios. Además, utiliza un tono más formal y extenso que el esperado.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"Compara los hechos de 'actual output' con los de 'expected output'.\",\n    \"Penaliza con dureza cifras, plazos o excepciones contradictorias.\",\n    \"No penalices diferencias de redacción ni detalles extra que no contradigan.\",\n    \"Si 'expected output' es una abstención, la respuesta debe abstenerse.\"\n] \n \nRubric:\nNone \n \nScore: 0.7"
+          },
+          {
+            "name": "Faithfulness",
+            "threshold": 0.9,
+            "success": false,
+            "score": 0.3333333333333333,
+            "reason": "The score is 0.33 because the actual output incorrectly specifies particular days like Mondays for warehouse staff being excluded from remote work, while the retrieval context only mentions that warehouse staff are excluded without specifying any specific days.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Truths (limit=None):\n[\n    \"El personal de oficinas puede teletrabajar hasta 2 días por semana, previa solicitud al responsable directo con 5 días hábiles de antelación.\",\n    \"El personal de almacén y conducción está excluido del teletrabajo debido a la naturaleza de sus puestos.\",\n    \"La plantilla dispone de 23 días laborables de vacaciones al año.\",\n    \"Al menos 10 días de vacaciones deben disfrutarse de forma continuada entre junio y septiembre.\",\n    \"Los días de vacaciones no disfrutados pueden ser trasladados hasta el 31 de enero del año siguiente.\"\n] \n \nClaims:\n[\n    \"El personal de almacén queda excluido del teletrabajo según [TEL-01].\",\n    \"El personal de almacén no puede teletrabajar los lunes.\",\n    \"El personal de almacén no puede teletrabajar en otros días de la semana.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"El contexto solo especifica que el personal de almac\\u00e9n est\\u00e1 excluido del teletrabajo sin especificar d\\u00edas espec\\u00edficos como los lunes.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"El contexto solo especifica que el personal de almac\\u00e9n est\\u00e1 excluido del teletrabajo sin especificar d\\u00edas espec\\u00edficos de la semana.\"\n    }\n]"
+          },
+          {
+            "name": "Answer Relevancy",
+            "threshold": 0.8,
+            "success": false,
+            "score": 0.75,
+            "reason": "The score is 0.75 because the response includes a non-informative 'No' which does not address the query about working from home on Mondays, hence reducing its relevance. However, it still partially addresses the question by indicating a negative response, thus not scoring lower.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Statements:\n[\n    \"No\",\n    \"el personal de almacén queda excluido del teletrabajo\",\n    \"no puede teletrabajar los lunes\",\n    \"no puede teletrabajar en otros días de la semana\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The statement 'No' does not provide any context or information related to the question about working from home on Mondays.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+          },
+          {
+            "name": "Contextual Precision",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the relevant node (rank 1) directly addresses the query about teleworking options for warehouse staff, while the irrelevant node (rank 2) discusses vacation policies unrelated to the query.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"This document directly addresses the exclusion of warehouse staff from teleworking, which is relevant to the query about working in the warehouse and teleworking options.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This document discusses vacation policies and does not relate to teleworking arrangements for warehouse staff.\"\n    }\n]"
+          },
+          {
+            "name": "Contextual Recall",
+            "threshold": 0.7,
+            "success": true,
+            "score": 1.0,
+            "reason": "The score is 1.00 because the exclusion of warehouse staff from teleworking is clearly stated in the first node of the retrieval context, aligning perfectly with the expected output.",
+            "strictMode": false,
+            "flaky": false,
+            "evaluationModel": "qwen2.5-14b-instruct-generic-gpu:4 (Local Model)",
+            "evaluationCost": 0.0,
+            "inputTokenCount": 0,
+            "outputTokenCount": 0,
+            "verboseLogs": "Verdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The exclusion of warehouse staff from teleworking is mentioned in the first node of the retrieval context: 'El personal de almac\\u00e9n y conducci\\u00f3n queda excluido por la naturaleza del puesto.'\",\n        \"expected_output\": \"No. El personal de almac\\u00e9n queda excluido del teletrabajo [TEL-01].\"\n    }\n]"
+          }
+        ],
+        "runDuration": 212.13350090000313,
+        "evaluationCost": 0.0,
+        "order": 1
+      }
+    ],
+    "conversationalTestCases": [],
+    "metricsScores": [
+      {
+        "metric": "Correctness [GEval]",
+        "scores": [
+          0.7,
+          0.7
+        ],
+        "passes": 2,
+        "fails": 0,
+        "errors": 0
+      },
+      {
+        "metric": "Faithfulness",
+        "scores": [
+          1.0,
+          0.3333333333333333
+        ],
+        "passes": 1,
+        "fails": 1,
+        "errors": 0
+      },
+      {
+        "metric": "Answer Relevancy",
+        "scores": [
+          0.25,
+          0.75
+        ],
+        "passes": 0,
+        "fails": 2,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Precision",
+        "scores": [
+          1.0,
+          1.0
+        ],
+        "passes": 2,
+        "fails": 0,
+        "errors": 0
+      },
+      {
+        "metric": "Contextual Recall",
+        "scores": [
+          1.0,
+          1.0
+        ],
+        "passes": 2,
+        "fails": 0,
+        "errors": 0
+      }
+    ],
+    "testPassed": 0,
+    "testFailed": 2,
+    "runDuration": 485.36010420002276,
+    "evaluationCost": 0.0,
+    "official": false
+  }
+}
